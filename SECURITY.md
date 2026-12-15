@@ -13,7 +13,7 @@
 - No cookies, passwords, page content, form values, browsing history, or proxy credentials are collected or transmitted.
 - The China-domain database is bundled with the extension.
 - The extension runtime contains no `fetch`, XHR, WebSocket, EventSource, sendBeacon, remote scripts, or external CDN calls.
-- No debugger API, remote debugging port, or Clash/Mihomo integration is used.
+- No debugger API or remote debugging port is used.
 
 ## GeoSite updater (GitHub Actions only)
 - A scheduled GitHub Actions workflow downloads the upstream `geosite.dat` release asset and verifies its SHA-256 against the digest in the GitHub Releases API response.
