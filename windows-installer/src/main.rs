@@ -110,23 +110,85 @@ impl App{
 }
 impl eframe::App for App{
     fn update(&mut self,ctx:&egui::Context,_:&mut eframe::Frame){
-        if let Some(rx)=&self.pending{match rx.try_recv(){Ok(r)=>{self.status=r.unwrap_or_else(|e|format!("操作失败：{e:#}"));self.pending=None;},Err(mpsc::TryRecvError::Disconnected)=>{self.pending=None;self.status="操作失败，请查看错误信息后重试。".into()},_=>{ctx.request_repaint_after(Duration::from_millis(200));}}}
+        if let Some(rx)=&self.pending{
+            match rx.try_recv(){
+                Ok(r)=>{self.status=r.unwrap_or_else(|e|format!("操作失败：{e:#}"));self.pending=None;},
+                Err(mpsc::TryRecvError::Disconnected)=>{self.pending=None;self.status="操作失败，请查看状态信息后重试。".into()},
+                _=>{ctx.request_repaint_after(Duration::from_millis(200));}
+            }
+        }
         egui::CentralPanel::default().show(ctx,|ui|{
-            ui.heading("时区管理器 Lite");ui.label("Windows 安装与更新工具 · 0.1.0");ui.separator();
-            if let Ok(p)=root(){let p=p.join("Extension");ui.label(format!("已安装版本：{}",installed(&p).unwrap_or_else(|_|"尚未安装 / 文件不完整".into())));ui.label(p.display().to_string());}
-            ui.add_space(12.0);
-            ui.add_enabled_ui(self.pending.is_none(),|ui|{
-                if ui.button("安装 / 更新 / 修复扩展").clicked(){self.confirm=true}
-                if ui.button("检查 GitHub 最新版本").clicked(){self.run(ctx,||{let (_,v,_)=latest(&client()?)?;Ok(format!("GitHub 最新稳定版：v{v}"))})}
-                if ui.button("检查本地扩展文件").clicked(){self.run(ctx,||{check_files(&root()?.join("Extension"))?;Ok("必要文件检查通过。注意：此操作不等同于完整哈希审计。".into())})}
-                if ui.button("恢复上一版本").clicked(){self.roll=true}
-                if ui.button("打开安装目录").clicked(){self.status=open_folder().unwrap_or_else(|e|e.to_string())}
-                if ui.button("打开 Chrome 扩展管理").clicked(){self.status=open_chrome().unwrap_or_else(|e|e.to_string())}
+            ui.horizontal(|ui|{
+                ui.heading("时区管理器 Lite");
+                ui.add_space(8.0);
+                ui.label(egui::RichText::new("Windows 安装与更新工具 · 0.1.0").color(egui::Color32::from_rgb(90,110,125)));
             });
-            ui.separator();ui.label(&self.status);ui.label("首次迁移：先在旧扩展设置页导出备份；安装后打开 Chrome 扩展管理，加载固定目录，再导入设置备份并停用旧扩展。以后更新或修复后，点击扩展卡片上的“重新加载”。本工具不会修改 Chrome 安全策略。");
+            ui.label("帮助你安全安装、更新和修复 Chrome 时区扩展");
+            ui.separator();
+            ui.group(|ui|{
+                ui.heading("安装状态");
+                if let Ok(p)=root(){
+                    let p=p.join("Extension");
+                    let version=installed(&p).unwrap_or_else(|_|"尚未安装 / 文件不完整".into());
+                    ui.horizontal(|ui|{
+                        ui.label("当前扩展版本：");
+                        ui.label(egui::RichText::new(version).strong());
+                    });
+                    ui.label(egui::RichText::new(format!("安装目录：{}",p.display())).small());
+                } else {
+                    ui.label("无法读取 Windows 本地应用数据目录。");
+                }
+            });
+            ui.add_space(10.0);
+            ui.heading("常用操作");
+            ui.add_enabled_ui(self.pending.is_none(),|ui|{
+                egui::Grid::new("manager_actions").num_columns(2).spacing([12.0,10.0]).show(ui,|ui|{
+                    if ui.add_sized([310.0,42.0],egui::Button::new("安装 / 更新 / 修复扩展")).clicked(){self.confirm=true}
+                    if ui.add_sized([310.0,42.0],egui::Button::new("检查 GitHub 最新版本")).clicked(){self.run(ctx,||{let (_,v,_)=latest(&client()?)?;Ok(format!("GitHub 最新稳定版：v{v}"))})}
+                    ui.end_row();
+                    if ui.add_sized([310.0,42.0],egui::Button::new("检查本地扩展文件")).clicked(){self.run(ctx,||{check_files(&root()?.join("Extension"))?;Ok("必要文件检查通过。注意：此操作不等同于完整哈希审计。".into())})}
+                    if ui.add_sized([310.0,42.0],egui::Button::new("恢复上一版本")).clicked(){self.roll=true}
+                    ui.end_row();
+                    if ui.add_sized([310.0,42.0],egui::Button::new("打开安装目录")).clicked(){self.status=open_folder().unwrap_or_else(|e|format!("操作失败：{e}"))}
+                    if ui.add_sized([310.0,42.0],egui::Button::new("打开 Chrome 扩展管理")).clicked(){self.status=open_chrome().unwrap_or_else(|e|format!("操作失败：{e}"))}
+                    ui.end_row();
+                });
+            });
+            ui.add_space(8.0);
+            ui.group(|ui|{
+                ui.label(egui::RichText::new("运行状态").strong());
+                ui.label(&self.status);
+            });
+            ui.add_space(6.0);
+            ui.group(|ui|{
+                ui.label(egui::RichText::new("首次迁移说明").strong());
+                ui.label("① 在旧扩展设置页导出设置备份。 ② 安装后打开 Chrome 扩展管理，加载固定目录。");
+                ui.label("③ 在新扩展设置页导入备份，确认正常后停用旧扩展。");
+                ui.label("以后更新或修复后，在 chrome://extensions/ 找到扩展并点击“重新加载”。");
+            });
+            ui.add_space(4.0);
+            ui.label(egui::RichText::new("安全说明：本工具只管理扩展文件，不修改 Chrome 安全策略；扩展本身仍保持离线运行。").small().color(egui::Color32::from_rgb(100,110,120)));
         });
-        if self.confirm{egui::Window::new("确认安装或更新").collapsible(false).show(ctx,|ui|{ui.label("将下载 GitHub 最新稳定版，验证 SHA-256 后安装到固定目录。继续吗？");if ui.button("开始安装").clicked(){self.confirm=false;self.run(ctx,install)}if ui.button("取消").clicked(){self.confirm=false}});}
-        if self.roll{egui::Window::new("确认恢复上一版本").collapsible(false).show(ctx,|ui|{ui.label("确定恢复上一版本的扩展文件吗？注意：此操作不会回滚扩展设置。");if ui.button("确认恢复").clicked(){self.roll=false;self.run(ctx,rollback)}if ui.button("取消").clicked(){self.roll=false}});}
+        if self.confirm{
+            egui::Window::new("确认安装或更新").collapsible(false).resizable(false).show(ctx,|ui|{
+                ui.label("将下载 GitHub 最新稳定版，验证 SHA-256 后安装到固定目录。");
+                ui.label("当前版本文件会保留为上一版本备份。");
+                ui.horizontal(|ui|{
+                    if ui.button("开始安装").clicked(){self.confirm=false;self.run(ctx,install)}
+                    if ui.button("取消").clicked(){self.confirm=false}
+                });
+            });
+        }
+        if self.roll{
+            egui::Window::new("确认恢复上一版本").collapsible(false).resizable(false).show(ctx,|ui|{
+                ui.label("确定恢复上一版本的扩展文件吗？");
+                ui.label("注意：此操作不会回滚扩展设置。");
+                ui.horizontal(|ui|{
+                    if ui.button("确认恢复").clicked(){self.roll=false;self.run(ctx,rollback)}
+                    if ui.button("取消").clicked(){self.roll=false}
+                });
+            });
+        }
     }
 }
 fn install_chinese_font(ctx: &egui::Context) {
