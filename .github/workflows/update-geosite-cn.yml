@@ -1,0 +1,67 @@
+name: Update GeoSite CN
+
+on:
+  schedule:
+    - cron: "23 4 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: geosite-cn-updater
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout main
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          persist-credentials: true
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Fetch, verify and extract upstream GeoSite CN
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: python tools/update-geosite-cn.py
+      - name: Run parser and domain tests
+        run: |
+          python tests/test-geosite-parser.py
+          node tests/test-domains.cjs
+      - name: Check whether data changed
+        id: changed
+        run: |
+          if git diff --quiet; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Create or update review branch and pull request
+        if: steps.changed.outputs.changed == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          BRANCH="automation/geosite-cn-update"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git switch -C "$BRANCH"
+          git add shared/china-domains.js reports/source-info.json reports/GEOSITE_UPSTREAM.md manifest.json CHANGELOG.md docs/RELEASE_NOTES_v*.md
+          git commit -m "chore: update GeoSite CN from upstream"
+          git push --force origin "$BRANCH"
+          PR_NUMBER="$(gh pr list --base main --head "$BRANCH" --state open --json number --jq '.[0].number // empty')"
+          if [ -z "$PR_NUMBER" ]; then
+            gh pr create \
+              --base main \
+              --head "$BRANCH" \
+              --title "chore: update GeoSite CN database" \
+              --body-file reports/GEOSITE_UPSTREAM.md
+          else
+            echo "Updated existing GeoSite CN PR #${PR_NUMBER}"
+          fi

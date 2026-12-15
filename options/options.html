@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Timezone Manager Lite 设置</title>
+  <link rel="stylesheet" href="options.css">
+</head>
+<body>
+  <main class="wrap">
+    <header><div class="mark">TZ</div><div><h1>Timezone Manager Lite</h1><p>独立离线域名识别 · v2.0.1</p></div></header>
+    <section class="card intro">
+      <h2>默认时区策略</h2>
+      <div class="rule"><span>中国域名 / 离线中国域名库</span><strong>Asia/Shanghai · 北京时间</strong></div>
+      <div class="rule"><span>Amazon / Google</span><strong>America/Los_Angeles · 洛杉矶</strong></div>
+      <div class="rule"><span>百度 / DeepSeek</span><strong>Asia/Shanghai · 北京时间</strong></div>
+      <div class="rule"><span>未知网站</span><strong>America/Los_Angeles · 洛杉矶时间</strong></div>
+      <p class="note">优先级：用户自定义规则 → 内置网站例外 → 中国域名后缀 → 离线中国域名数据库 → 未知网站默认时区。完全不读取 Clash / Mihomo 配置。</p>
+    </section>
+
+    <section class="card">
+      <div class="section-head"><h2>全局设置</h2><label class="check"><input id="enabled" type="checkbox">启用时区模拟</label></div>
+      <div class="form-grid">
+        <label>未知网站默认时区
+          <select id="defaultTimezone">
+            <option value="America/Los_Angeles">America/Los_Angeles · 洛杉矶时间</option>
+            <option value="Asia/Shanghai">Asia/Shanghai · 北京时间</option>
+          </select>
+        </label>
+        <label class="check inline-check"><input id="chinaDetectionEnabled" type="checkbox">启用中国域名自动识别（.cn / .中国 + 离线数据库）</label>
+      </div>
+      <button id="saveSettings" class="primary">保存全局设置</button>
+      <span id="message" role="status"></span>
+    </section>
+
+    <section class="card">
+      <h2>自定义域名规则</h2>
+      <p class="note top-note">自定义规则优先级最高。可将特定海外网站设为洛杉矶，也可将特殊中国网站设为北京时间。后缀匹配会同时覆盖根域名和子域名。</p>
+      <div class="rule-form">
+        <label>域名或网址<input id="domainInput" type="text" placeholder="例如：example.com 或 https://example.com/path"></label>
+        <label>匹配方式<select id="matchInput"><option value="suffix">域名后缀（含子域名）</option><option value="exact">仅精确域名</option></select></label>
+        <label>时区<select id="timezoneInput"><option value="America/Los_Angeles">洛杉矶时间</option><option value="Asia/Shanghai">北京时间</option></select></label>
+        <button id="addRule" class="secondary">添加规则</button>
+      </div>
+      <div id="customRules" class="custom-list"></div>
+      <p id="ruleMessage" class="message" role="status"></p>
+    </section>
+
+
+    <section class="card">
+      <h2>设置迁移与备份</h2>
+      <p class="note top-note">更换 Chrome Web Store 版本或浏览器配置文件前，先导出设置；在新扩展中导入即可恢复默认时区、开关、中国域名识别和自定义规则。备份不包含浏览记录、Cookie 或网页内容。</p>
+      <div class="migration-actions">
+        <button id="exportSettings" class="secondary">导出设置备份</button>
+        <button id="importSettings" class="secondary">导入设置备份</button>
+        <input id="importFile" type="file" accept=".json,application/json" hidden>
+      </div>
+      <span id="migrationMessage" class="message" role="status"></span>
+    </section>
+
+    <section class="card">
+      <h2>离线中国域名数据库</h2>
+      <div class="source-grid">
+        <div class="source-item"><span>数据来源</span><strong>本次提供的 GeoSite CN</strong></div>
+        <div class="source-item"><span>根域名记录</span><strong id="domainCount">110,177</strong></div>
+        <div class="source-item"><span>匹配方式</span><strong>根域名及子域名</strong></div>
+        <div class="source-item"><span>网络访问</span><strong>离线，不联网更新</strong></div>
+      </div>
+      <p class="note">该数据库是本地快照，不会自动更新。需要更新时，应由用户审查并手动替换数据文件；不会从网络下载规则。</p>
+    </section>
+
+    <section class="card security">
+      <h2>安全与兼容性说明</h2>
+      <ul>
+        <li>完全脱离 Clash / Mihomo；不读取配置文件、规则集、控制器或代理状态。</li>
+        <li>不使用 debugger，不启动远程调试端口。</li>
+        <li>不使用 fetch、XHR、WebSocket、外部 CDN 或远程脚本。</li>
+        <li>仅声明 storage 与 activeTab 权限；不申请 cookies、history、webRequest、proxy 或 nativeMessaging。</li>
+        <li>全部 HTTP/HTTPS 网站自动识别需要全站内容脚本权限，因此 Chrome 仍会显示网站访问权限警告。</li>
+        <li>MAIN world 与网页共享 JavaScript 环境；网站可以检测、覆盖或干扰 Date / Intl 模拟。此扩展不是浏览器内核级时区切换。</li>
+        <li>Worker、Service Worker、浏览器内部页面、服务器端时间及网站显式指定时区不保证跟随模拟。</li>
+      </ul>
+    </section>
+    <footer>Timezone Manager Lite v2.0.1 · 本地运行 · 不依赖网络分流工具</footer>
+  </main>
+  <script src="../shared/defaults.js"></script>
+  <script src="../shared/china-domains.js"></script>
+  <script src="../shared/domain-rules.js"></script>
+  <script src="../shared/settings-migration.js"></script>
+  <script src="options.js"></script>
+</body>
+</html>

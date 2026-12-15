@@ -1,0 +1,62 @@
+const assert = require('node:assert/strict');
+require('../shared/china-domains.js');
+const domains = require('../shared/domain-rules.js');
+const defaults = require('../shared/defaults.js');
+
+assert.equal(globalThis.TZM_CHINA_DOMAIN_COUNT, 110177);
+assert.equal(defaults.defaultTimezone, 'America/Los_Angeles');
+assert.equal(defaults.chinaDetectionEnabled, true);
+
+const resolve = (host, settings = defaults) => domains.resolve(host, settings);
+
+// Four validated website rules retained from v1.1.1 testing.
+assert.equal(resolve('sellercentral.amazon.com').timezone, 'America/Los_Angeles');
+assert.equal(resolve('advertising.amazon.com').timezone, 'America/Los_Angeles');
+assert.equal(resolve('www.google.com').timezone, 'America/Los_Angeles');
+assert.equal(resolve('www.baidu.com').timezone, 'Asia/Shanghai');
+assert.equal(resolve('chat.deepseek.com').timezone, 'Asia/Shanghai');
+
+// Explicit Google country-domain exceptions must beat automatic .cn matching.
+assert.equal(resolve('google.cn').timezone, 'America/Los_Angeles');
+assert.equal(resolve('www.google.com.hk').timezone, 'America/Los_Angeles');
+
+// China suffix and IDN suffix matching.
+assert.equal(resolve('shop.example.cn').timezone, 'Asia/Shanghai');
+assert.equal(resolve('example.xn--fiqs8s').timezone, 'Asia/Shanghai');
+assert.equal(resolve('sub.example.xn--zfr164b').timezone, 'Asia/Shanghai');
+
+// Offline GeoSite CN root-domain matching, including subdomains.
+assert.equal(resolve('www.taobao.com').timezone, 'Asia/Shanghai');
+assert.equal(resolve('mail.qq.com').timezone, 'Asia/Shanghai');
+assert.equal(resolve('www.0000wb.com').category, 'china');
+
+// Unknown domains use the user's selected Los Angeles default.
+assert.equal(resolve('unknown-example-987654.invalid').timezone, 'America/Los_Angeles');
+assert.equal(resolve('unknown-example-987654.com').timezone, 'America/Los_Angeles');
+assert.equal(resolve('www.youtube.com').timezone, 'America/Los_Angeles');
+assert.equal(resolve('www.wikipedia.org').timezone, 'America/Los_Angeles');
+
+// User rules have the highest priority and can override built-ins / auto China detection.
+const custom = {
+  enabled: true,
+  defaultTimezone: 'America/Los_Angeles',
+  chinaDetectionEnabled: true,
+  customRules: [
+    { domain: 'special.amazon.com', match: 'suffix', timezone: 'Asia/Shanghai' },
+    { domain: 'custom-foreign.example', match: 'exact', timezone: 'America/Los_Angeles' }
+  ]
+};
+assert.equal(resolve('sellercentral.special.amazon.com', custom).timezone, 'Asia/Shanghai');
+assert.equal(resolve('custom-foreign.example', custom).timezone, 'America/Los_Angeles');
+assert.equal(resolve('sub.custom-foreign.example', custom).timezone, 'America/Los_Angeles');
+
+// Disabling automatic China detection falls through to the configured default.
+const disabledChina = { ...defaults, defaultTimezone: 'America/Los_Angeles', chinaDetectionEnabled: false };
+assert.equal(resolve('unknown-example-987654.cn', disabledChina).timezone, 'America/Los_Angeles');
+assert.equal(resolve('www.taobao.com', disabledChina).timezone, 'America/Los_Angeles');
+
+// Custom normalization and suffix boundaries.
+assert.equal(domains.normalizeHost('HTTPS://Example.COM/path?q=1'), 'example.com');
+assert.equal(domains.suffixMatch('notamazon.com', 'amazon.com'), false);
+assert.equal(domains.suffixMatch('sellercentral.amazon.com', 'amazon.com'), true);
+console.log('PASS: independent domain routing, offline China database, overrides, and default-zone tests');

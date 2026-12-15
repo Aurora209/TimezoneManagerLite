@@ -1,0 +1,69 @@
+{
+  "version": "2.0.1",
+  "mode": "independent_offline_domain_classifier",
+  "clash_dependency": false,
+  "mihomo_dependency": false,
+  "source_dataset": "MetaCubeX/meta-rules-dat latest release geosite.dat",
+  "source_dataset_category": "CN",
+  "source_dataset_sha256": "346e6ea9fe56ad1d72d5b1b9a91cd849fdfae705c09c4c2619e283d53e7fbf4d",
+  "source_dataset_root_domain_count": 110177,
+  "packaged_database": "shared/china-domains.js",
+  "packaged_database_sha256": "09587dc662a44783e6a4583b71a0ed9f953b539753a5444b4bcce07673a95829",
+  "default_timezone": "America/Los_Angeles",
+  "china_detection": {
+    "enabled_by_default": true,
+    "suffixes": [
+      ".cn",
+      ".xn--fiqs8s",
+      ".xn--zfr164b"
+    ],
+    "offline_root_domain_count": 110177
+  },
+  "builtin_rules": [
+    {
+      "domain": "amazon.com",
+      "match": "suffix",
+      "timezone": "America/Los_Angeles"
+    },
+    {
+      "domain": "google.com",
+      "match": "suffix",
+      "timezone": "America/Los_Angeles"
+    },
+    {
+      "domain": "google.cn",
+      "match": "suffix",
+      "timezone": "America/Los_Angeles"
+    },
+    {
+      "domain": "google.com.hk",
+      "match": "suffix",
+      "timezone": "America/Los_Angeles"
+    },
+    {
+      "domain": "baidu.com",
+      "match": "suffix",
+      "timezone": "Asia/Shanghai"
+    },
+    {
+      "domain": "deepseek.com",
+      "match": "suffix",
+      "timezone": "Asia/Shanghai"
+    }
+  ],
+  "permissions": [
+    "storage",
+    "activeTab"
+  ],
+  "no_debugger": true,
+  "no_remote_debugging_port": true,
+  "no_external_network_code": true,
+  "settings_migration": {
+    "schema": "timezone-manager-lite-settings",
+    "schema_version": 1,
+    "exports_only_settings": true
+  },
+  "source_dataset_upstream_tag": "latest",
+  "source_dataset_upstream_release_name": "Release 2026-12-14 18:03",
+  "source_dataset_upstream_published_at": "2026-12-14T10:05:56Z"
+}
