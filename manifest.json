@@ -1,34 +1,20 @@
 {
   "manifest_version": 3,
   "name": "Timezone Manager Lite",
-  "version": "2.0.1",
+  "version": "0.0.1",
   "description": "Automatically applies Beijing or Los Angeles time zones by website domain. Works offline.",
   "minimum_chrome_version": "120",
-  "permissions": [
-    "storage",
-    "activeTab"
-  ],
+  "permissions": ["storage", "activeTab"],
   "action": {
     "default_title": "Timezone Manager Lite",
     "default_popup": "popup/popup.html",
-    "default_icon": {
-      "16": "icons/icon16.png",
-      "48": "icons/icon48.png"
-    }
+    "default_icon": {"16": "icons/icon16.png", "48": "icons/icon48.png"}
   },
   "options_page": "options/options.html",
   "content_scripts": [
     {
-      "matches": [
-        "http://*/*",
-        "https://*/*"
-      ],
-      "js": [
-        "shared/china-domains.js",
-        "shared/domain-rules.js",
-        "shared/timezone-core.js",
-        "main.js"
-      ],
+      "matches": ["http://*/*", "https://*/*"],
+      "js": ["shared/china-domains.js", "shared/domain-rules.js", "shared/timezone-core.js", "main.js"],
       "run_at": "document_start",
       "all_frames": true,
       "match_about_blank": true,
@@ -36,13 +22,8 @@
       "world": "MAIN"
     },
     {
-      "matches": [
-        "http://*/*",
-        "https://*/*"
-      ],
-      "js": [
-        "bridge.js"
-      ],
+      "matches": ["http://*/*", "https://*/*"],
+      "js": ["bridge.js"],
       "run_at": "document_start",
       "all_frames": true,
       "match_about_blank": true,
@@ -53,9 +34,5 @@
   "content_security_policy": {
     "extension_pages": "script-src 'self'; object-src 'self'; connect-src 'none'; img-src 'self' data:"
   },
-  "icons": {
-    "16": "icons/icon16.png",
-    "48": "icons/icon48.png",
-    "128": "icons/icon128.png"
-  }
+  "icons": {"16": "icons/icon16.png", "48": "icons/icon48.png", "128": "icons/icon128.png"}
 }
