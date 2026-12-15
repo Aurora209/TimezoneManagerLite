@@ -18,7 +18,7 @@ fn version(s: &str) -> Option<(u32,u32,u32)> {
 fn root() -> Result<PathBuf> { Ok(PathBuf::from(std::env::var_os("LOCALAPPDATA").ok_or_else(||anyhow!("未找到 Windows 用户本地应用数据目录"))?).join("TimezoneManagerLite")) }
 fn installed(p:&Path) -> Result<String> {
     let v:serde_json::Value=serde_json::from_slice(&fs::read(p.join("manifest.json"))?)?;
-    if v["name"] != "时区管理器 Lite" { bail!("安装目录中的扩展名称不正确"); }
+    if v["name"] != "Timezone Manager Lite" { bail!("安装目录中的扩展名称不正确"); }
     let s=v["version"].as_str().context("扩展清单缺少版本号")?;
     version(s).context("扩展版本号格式无效")?;
     Ok(s.to_owned())
@@ -88,6 +88,7 @@ fn install()->Result<String>{
 }
 fn rollback()->Result<String>{
     let base=root()?;let dest=base.join("Extension");let prev=base.join("Previous");
+    if !prev.exists() { bail!("没有可用的上一版本备份。"); }
     check_files(&prev)?;
     let temp=tempfile::tempdir_in(&base)?;let old=temp.path().join("old");
     if dest.exists(){fs::rename(&dest,&old)?;}
@@ -111,7 +112,7 @@ impl eframe::App for App{
     fn update(&mut self,ctx:&egui::Context,_:&mut eframe::Frame){
         if let Some(rx)=&self.pending{match rx.try_recv(){Ok(r)=>{self.status=r.unwrap_or_else(|e|format!("操作失败：{e:#}"));self.pending=None;},Err(mpsc::TryRecvError::Disconnected)=>{self.pending=None;self.status="操作失败，请查看错误信息后重试。".into()},_=>{ctx.request_repaint_after(Duration::from_millis(200));}}}
         egui::CentralPanel::default().show(ctx,|ui|{
-            ui.heading("时区管理器 Lite");ui.label("Windows 安装管理器 · 0.1.0");ui.separator();
+            ui.heading("时区管理器 Lite");ui.label("Windows 安装与更新工具 · 0.1.0");ui.separator();
             if let Ok(p)=root(){let p=p.join("Extension");ui.label(format!("已安装版本：{}",installed(&p).unwrap_or_else(|_|"尚未安装 / 文件不完整".into())));ui.label(p.display().to_string());}
             ui.add_space(12.0);
             ui.add_enabled_ui(self.pending.is_none(),|ui|{
