@@ -174,7 +174,7 @@ def update_from_release(release: dict, token: str | None, dry_run: bool = False)
     version_path.write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     for ui_path in (ROOT / "options/options.html", ROOT / "popup/popup.html"):
         ui_text = ui_path.read_text(encoding="utf-8")
-        ui_text = re.sub(r"v\\d+\\.\\d+\\.\\d+", f"v{new_version}", ui_text)
+        ui_text = re.sub(r"v\d+\.\d+\.\d+", f"v{new_version}", ui_text)
         ui_path.write_text(ui_text, encoding="utf-8")
     info["version"] = new_version
     info_path.write_text(json.dumps(info, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
