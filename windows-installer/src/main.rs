@@ -101,7 +101,7 @@ fn rollback()->Result<String>{
 fn open_folder()->Result<String>{let p=root()?.join("Extension");fs::create_dir_all(&p)?;Command::new("explorer.exe").arg(p).spawn()?;Ok("已打开扩展安装目录。".into())}
 fn open_chrome()->Result<String>{
     let candidates=[std::env::var_os("PROGRAMFILES"),std::env::var_os("PROGRAMFILES(X86)"),std::env::var_os("LOCALAPPDATA")];
-    for p in candidates.into_iter().flatten(){let exe=PathBuf::from(p).join("Google/Chrome/Application/chrome.exe");if exe.is_file(){Command::new(exe).arg("chrome://extensions/").spawn()?;return Ok("Opened Chrome extensions.".into())}}
+    for p in candidates.into_iter().flatten(){let exe=PathBuf::from(p).join("Google/Chrome/Application/chrome.exe");if exe.is_file(){Command::new(exe).arg("chrome://extensions/").spawn()?;return Ok("已打开 Chrome 扩展管理页面。".into())}}
     bail!("未能自动找到 Chrome。请在浏览器地址栏手动打开 chrome://extensions/。")
 }
 struct App{status:String, pending:Option<mpsc::Receiver<Result<String>>>,confirm:bool,roll:bool}
