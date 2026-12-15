@@ -8,7 +8,7 @@
 </head>
 <body>
   <main class="wrap">
-    <header><div class="mark">TZ</div><div><h1>Timezone Manager Lite</h1><p>独立离线域名识别 · v2.0.1</p></div></header>
+    <header><div class="mark">TZ</div><div><h1>Timezone Manager Lite</h1><p>独立离线域名识别 · v0.0.1</p></div></header>
     <section class="card intro">
       <h2>默认时区策略</h2>
       <div class="rule"><span>中国域名 / 离线中国域名库</span><strong>Asia/Shanghai · 北京时间</strong></div>
@@ -64,9 +64,9 @@
         <div class="source-item"><span>数据来源</span><strong>本次提供的 GeoSite CN</strong></div>
         <div class="source-item"><span>根域名记录</span><strong id="domainCount">110,177</strong></div>
         <div class="source-item"><span>匹配方式</span><strong>根域名及子域名</strong></div>
-        <div class="source-item"><span>网络访问</span><strong>离线，不联网更新</strong></div>
+        <div class="source-item"><span>网络访问</span><strong>扩展运行时离线；GitHub Actions 构建时同步</strong></div>
       </div>
-      <p class="note">该数据库是本地快照，不会自动更新。需要更新时，应由用户审查并手动替换数据文件；不会从网络下载规则。</p>
+      <p class="note">该数据库随扩展离线运行。GitHub Actions 定期检查上游并生成审查 PR；只有审查合并并发布新版本后，Chrome 才会收到更新。扩展运行时不会连接上游。</p>
     </section>
 
     <section class="card security">
