@@ -1,0 +1,5 @@
+# Windows installation manager 0.1.0
+Independent Rust GUI tool. The extension manifest and existing releases are unchanged.
+Installs stable v0.x extension releases (not the old v2.x development candidate) to %LOCALAPPDATA%/TimezoneManagerLite/Extension. Checks the GitHub asset SHA-256 digest before extracting, checks required files, and retains previous files for rollback. Local file check is not a full hash audit. The manager requires Internet access but the extension remains offline. No administrator rights or browser policy changes.
+First use: export settings from your old extension, install to the fixed directory, load unpacked in Chrome, import settings and disable the old copy. Subsequent updates retain the fixed path. Reload in Chrome after updates or repairs. Rollback does not revert settings. The tool is unsigned; Windows may display a warning.
+Build: cargo test and cargo build --release. Windows Actions produces an independent downloadable artifact, not an overwrite of v0.0.2. Actual Chrome and Windows GUI acceptance testing is required.
