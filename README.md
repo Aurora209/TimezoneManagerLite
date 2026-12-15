@@ -11,7 +11,7 @@ Global and China-domain defaults and custom rules accept browser-supported IANA 
 5. Unknown domains -> America/Los_Angeles.
 
 ## Settings migration
-Export settings from the unpacked extension before installing the Chrome Web Store build. Import the JSON backup in the Store build to restore enable state, default time zone, China detection and custom rules. The backup excludes cookies, history and page content.
+Export settings from the current unpacked extension before moving it to the fixed installation folder. Import the JSON backup in the new folder to restore enable state, default time zones, China detection and custom rules. The backup excludes cookies, history and page content.
 
 ## Tests
 ```bash
