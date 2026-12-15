@@ -18,7 +18,7 @@ for (const entry of manifest.content_scripts) {
 const files = [
   'bridge.js', 'main.js', 'popup/popup.js', 'options/options.js', 'shared/settings-migration.js',
   'shared/defaults.js', 'shared/domain-rules.js', 'shared/timezone-core.js', 'shared/settings-migration.js',
-  'shared/china-domains.js', 'options/options.html', 'popup/popup.html'
+  'shared/china-domains.js'
 ];
 const code = files.map(file => fs.readFileSync(path.join(root, file), 'utf8')).join('\n');
 for (const pattern of [
@@ -44,6 +44,11 @@ assert.equal(manifest.content_scripts[0].world, 'MAIN');
 assert.equal(manifest.icons['128'], 'icons/icon128.png');
 assert.equal(manifest.default_locale, undefined);
 assert.equal(manifest.content_scripts[1].world, 'ISOLATED');
+const optionsHtml = fs.readFileSync(path.join(root, 'options/options.html'), 'utf8');
+const popupHtml = fs.readFileSync(path.join(root, 'popup/popup.html'), 'utf8');
+assert.equal(/Clash|Mihomo/i.test(optionsHtml + popupHtml), false);
+assert.equal(/zoneList|<datalist/i.test(optionsHtml), false);
+assert.equal((optionsHtml.match(/data-timezone-picker/g) || []).length, 3);
 assert.equal(/Clash|Mihomo/i.test(fs.readFileSync(path.join(root, 'options/options.html'), 'utf8')), false);
 assert.equal(/zoneList|<datalist/i.test(fs.readFileSync(path.join(root, 'options/options.html'), 'utf8')), false);
 console.log('PASS: static manifest, no-Clash-dependency, and security source checks');

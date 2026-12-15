@@ -168,7 +168,7 @@
     const input=$(inputId), wrapper=input.closest(".timezone-picker"), menu=wrapper.querySelector(".timezone-menu"), toggle=wrapper.querySelector(".timezone-toggle");
     let showAll=false, activeIndex=-1;
     function close(){menu.hidden=true;input.setAttribute("aria-expanded","false");toggle.setAttribute("aria-expanded","false");activeIndex=-1;}
-    function selectZone(zone){input.value=zone;input.dispatchEvent(new Event("change",{bubbles:true}));close();}
+    function selectZone(zone){input.value=zone;input.dispatchEvent(new Event("change",{bubbles:true}));input.focus({preventScroll:true});close();}
     function render(){
       menu.replaceChildren();
       const query=input.dataset.searchActive==="true"?input.value.trim().toLocaleLowerCase():"";
