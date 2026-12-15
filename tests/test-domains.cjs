@@ -67,3 +67,12 @@ assert.equal(resolve('www.taobao.com', {...defaults,chinaTimezone:'Asia/Tokyo'})
 assert.equal(resolve('google.cn', {...defaults,chinaTimezone:'Asia/Tokyo'}).timezone,'America/Los_Angeles');
 assert.equal(resolve('example.cn', {...defaults,customRules:[{domain:'example.cn',match:'suffix',timezone:'Asia/Kathmandu'}]}).timezone,'Asia/Kathmandu');
 assert.equal(domains.validZone('Invalid/Zone'),false);
+
+for (const zone of ['Asia/Tokyo','Europe/London','America/New_York','Asia/Singapore','Asia/Kathmandu','Australia/Sydney','UTC']) {
+  assert.equal(domains.validZone(zone), true, 'valid IANA zone: ' + zone);
+  assert.ok(domains.VALID_ZONES.includes(zone), 'zone is discoverable in picker: ' + zone);
+}
+assert.equal(resolve('unknown-example-987654.invalid',{...defaults,defaultTimezone:'Europe/London'}).timezone,'Europe/London');
+assert.equal(resolve('www.taobao.com',{...defaults,chinaTimezone:'Asia/Tokyo'}).timezone,'Asia/Tokyo');
+assert.equal(resolve('custom.example',{...defaults,customRules:[{domain:'custom.example',match:'exact',timezone:'Asia/Kathmandu'}]}).timezone,'Asia/Kathmandu');
+console.log('PASS: full IANA time-zone support including picker catalog and custom rules');

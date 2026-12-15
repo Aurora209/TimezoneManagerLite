@@ -74,9 +74,9 @@
   $("saveSettings").addEventListener("click", async () => {
     try {
       settings.enabled = $("enabled").checked;
-      if (!globalThis.TZMDomains.validZone($("defaultTimezone").value) || !globalThis.TZMDomains.validZone($("chinaTimezone").value)) throw new Error("请输入有效的 IANA 时区。");
-      settings.defaultTimezone = $("defaultTimezone").value;
-      settings.chinaTimezone = $("chinaTimezone").value;
+      if (!globalThis.TZMDomains.validZone($("defaultTimezone").value.trim()) || !globalThis.TZMDomains.validZone($("chinaTimezone").value.trim())) throw new Error("请输入有效的 IANA 时区。");
+      settings.defaultTimezone = $("defaultTimezone").value.trim();
+      settings.chinaTimezone = $("chinaTimezone").value.trim();
       settings.chinaDetectionEnabled = $("chinaDetectionEnabled").checked;
       await persist();
       $("defaultSummary").textContent = settings.defaultTimezone;
@@ -94,7 +94,7 @@
       const rule = globalThis.TZMDomains.normalizeRule({
         domain,
         match: $("matchInput").value,
-        timezone: $("timezoneInput").value
+        timezone: $("timezoneInput").value.trim()
       });
       if (!rule) throw new Error("规则无效，请检查域名和时区。");
       settings.customRules = settings.customRules.filter(item => !(item.domain === rule.domain && item.match === rule.match));
@@ -149,9 +149,9 @@
       await persist();
       $("enabled").checked = settings.enabled;
       $("defaultTimezone").value = settings.defaultTimezone;
-    $("chinaTimezone").value = settings.chinaTimezone || "Asia/Shanghai";
-    $("defaultSummary").textContent = settings.defaultTimezone;
-    $("chinaSummary").textContent = settings.chinaTimezone || "Asia/Shanghai";
+      $("chinaTimezone").value = settings.chinaTimezone || "Asia/Shanghai";
+      $("defaultSummary").textContent = settings.defaultTimezone;
+      $("chinaSummary").textContent = settings.chinaTimezone || "Asia/Shanghai";
       $("chinaDetectionEnabled").checked = settings.chinaDetectionEnabled;
       renderRules();
       message("设置导入成功。当前页面会收到更新；其他页面如未更新请刷新。", false, "migrationMessage");
@@ -160,9 +160,48 @@
     }
   });
 
-  for (const zone of globalThis.TZMDomains.VALID_ZONES) {
-    const opt = document.createElement("option"); opt.value = zone; $("zoneList").append(opt);
+  const ALL_ZONES = Array.from(new Set(globalThis.TZMDomains.VALID_ZONES)).sort((a,b)=>a.localeCompare(b));
+  const COMMON_ZONES = ["UTC","Asia/Shanghai","America/Los_Angeles","America/New_York","America/Chicago","America/Denver","America/Anchorage","Pacific/Honolulu","Europe/London","Europe/Paris","Europe/Berlin","Asia/Tokyo","Asia/Seoul","Asia/Singapore","Asia/Dubai","Asia/Kolkata","Asia/Kathmandu","Australia/Sydney","Australia/Adelaide","Pacific/Auckland"];
+  const ZONE_LABELS = {"UTC":"协调世界时","Asia/Shanghai":"中国 · 上海 / 北京","America/Los_Angeles":"美国 · 洛杉矶 / 太平洋时间","America/New_York":"美国 · 纽约 / 东部时间","America/Chicago":"美国 · 芝加哥 / 中部时间","America/Denver":"美国 · 丹佛 / 山地时间","America/Anchorage":"美国 · 安克雷奇","Pacific/Honolulu":"美国 · 檀香山","Europe/London":"英国 · 伦敦","Europe/Paris":"法国 · 巴黎","Europe/Berlin":"德国 · 柏林","Asia/Tokyo":"日本 · 东京","Asia/Seoul":"韩国 · 首尔","Asia/Singapore":"新加坡","Asia/Dubai":"阿联酋 · 迪拜","Asia/Kolkata":"印度 · 加尔各答","Asia/Kathmandu":"尼泊尔 · 加德满都","Australia/Sydney":"澳大利亚 · 悉尼","Australia/Adelaide":"澳大利亚 · 阿德莱德","Pacific/Auckland":"新西兰 · 奥克兰"};
+
+  function initTimezonePicker(inputId) {
+    const input=$(inputId), wrapper=input.closest(".timezone-picker"), menu=wrapper.querySelector(".timezone-menu"), toggle=wrapper.querySelector(".timezone-toggle");
+    let showAll=false, activeIndex=-1;
+    function close(){menu.hidden=true;input.setAttribute("aria-expanded","false");toggle.setAttribute("aria-expanded","false");activeIndex=-1;}
+    function selectZone(zone){input.value=zone;input.dispatchEvent(new Event("change",{bubbles:true}));close();}
+    function render(){
+      menu.replaceChildren();
+      const query=input.dataset.searchActive==="true"?input.value.trim().toLocaleLowerCase():"";
+      const source=query||showAll?ALL_ZONES:COMMON_ZONES.filter(zone=>ALL_ZONES.includes(zone));
+      const visible=query?source.filter(zone=>(zone+" "+(ZONE_LABELS[zone]||"")+" "+zone.split("/").pop().replace(/_/g," ")).toLocaleLowerCase().includes(query)):source;
+      const hint=document.createElement("div");hint.className="timezone-menu-hint";hint.textContent=query?"搜索浏览器支持的 IANA 时区；也可直接输入完整时区名称。":showAll?"全部可选时区（按名称排序）":"常用时区 · 点击选择；也可输入城市名或 IANA 名称搜索全部时区。";menu.append(hint);
+      visible.forEach(zone=>{
+        const option=document.createElement("button");option.type="button";option.className="timezone-option";option.setAttribute("role","option");option.setAttribute("aria-selected",String(zone===input.value));
+        const name=document.createElement("span");name.className="timezone-option-name";name.textContent=zone;
+        const label=document.createElement("span");label.className="timezone-option-label";label.textContent=ZONE_LABELS[zone]||zone.split("/").pop().replace(/_/g," ");
+        option.append(name,label);option.addEventListener("click",()=>selectZone(zone));option.addEventListener("mouseenter",()=>{activeIndex=Array.from(menu.querySelectorAll(".timezone-option")).indexOf(option);});menu.append(option);
+      });
+      if(!visible.length){const empty=document.createElement("div");empty.className="timezone-menu-empty";empty.textContent="没有找到匹配项。你仍可直接输入有效的 IANA 时区，例如 Asia/Tokyo。";menu.append(empty);}
+      if(!query&&!showAll){const all=document.createElement("button");all.type="button";all.className="timezone-show-all";all.textContent="浏览全部 "+ALL_ZONES.length.toLocaleString("zh-CN")+" 个时区";all.addEventListener("click",()=>{showAll=true;activeIndex=-1;render();menu.scrollTop=0;});menu.append(all);}
+      menu.hidden=false;input.setAttribute("aria-expanded","true");toggle.setAttribute("aria-expanded","true");
+    }
+    input.addEventListener("focus",()=>{input.dataset.searchActive="false";showAll=false;activeIndex=-1;render();});
+    input.addEventListener("input",()=>{input.dataset.searchActive="true";showAll=true;activeIndex=-1;render();});
+    toggle.addEventListener("click",()=>{if(menu.hidden){input.dataset.searchActive="false";showAll=false;activeIndex=-1;render();input.focus();}else close();});
+    input.addEventListener("keydown",event=>{
+      if(event.key==="Escape"){close();return;}
+      if(event.key==="ArrowDown"){event.preventDefault();if(menu.hidden){input.dataset.searchActive="false";activeIndex=-1;render();}const opts=Array.from(menu.querySelectorAll(".timezone-option"));if(opts.length){activeIndex=Math.min(activeIndex+1,opts.length-1);opts[activeIndex].focus();}}
+    });
+    menu.addEventListener("keydown",event=>{
+      const opts=Array.from(menu.querySelectorAll(".timezone-option"));
+      if(event.key==="ArrowDown"||event.key==="ArrowUp"){event.preventDefault();const d=event.key==="ArrowDown"?1:-1;activeIndex=Math.max(0,Math.min(activeIndex+d,opts.length-1));opts[activeIndex]?.focus();}
+      else if(event.key==="Enter"&&activeIndex>=0){event.preventDefault();opts[activeIndex]?.click();}
+      else if(event.key==="Escape"){close();input.focus();}
+    });
+    wrapper.addEventListener("keydown",event=>{if(event.key==="Escape")close();});
+    document.addEventListener("pointerdown",event=>{if(!wrapper.contains(event.target))close();});
   }
-  $("timezoneInput").value = "America/Los_Angeles";
-  load().catch(error => message(error.message || "读取设置失败", true));
+  ["defaultTimezone","chinaTimezone","timezoneInput"].forEach(initTimezonePicker);
+  $("timezoneInput").value="America/Los_Angeles";
+  load().catch(error=>message(error.message||"读取设置失败",true));
 })();

@@ -8,6 +8,12 @@ on:
       - "manifest.json"
       - "CHANGELOG.md"
       - "windows-installer/**"
+      - "options/**"
+      - "popup/**"
+      - "shared/**"
+      - "README.md"
+      - "docs/STORE_LISTING.md"
+      - "tests/**"
       - ".github/workflows/release-after-geosite-update.yml"
   workflow_dispatch:
   workflow_call:
@@ -100,8 +106,13 @@ jobs:
           ZIP="TimezoneManagerLite_${VERSION}_ChromeStore.zip"
           if gh release view "$TAG" >/dev/null 2>&1; then
             mkdir -p existing
-            gh release download "$TAG" --pattern "$ZIP" --dir existing
-            cmp "dist/$ZIP" "existing/$ZIP"
+            if gh release download "$TAG" --pattern "$ZIP" --dir existing >/dev/null 2>&1; then
+              if ! cmp -s "dist/$ZIP" "existing/$ZIP"; then
+                gh release upload "$TAG" "dist/$ZIP" "dist/$ZIP.sha256" --clobber
+              fi
+            else
+              gh release upload "$TAG" "dist/$ZIP" "dist/$ZIP.sha256"
+            fi
             gh release upload "$TAG" manager-dist/TimezoneManagerLite-Manager.exe manager-dist/TimezoneManagerLite-Manager.exe.sha256 --clobber
             echo "created=false" >> "$GITHUB_OUTPUT"
           else

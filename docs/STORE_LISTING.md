@@ -6,7 +6,7 @@ First Chrome Web Store version: **0.0.1**. Visibility: **Unlisted**.
 Timezone Manager Lite
 
 ## Short description
-Automatically simulates Beijing or Los Angeles time by website domain. Offline domain rules; no Clash dependency.
+Automatically simulates Beijing or Los Angeles time by website domain. Offline domain rules with selectable IANA time zones.
 
 ## Detailed description
 Timezone Manager Lite applies a local JavaScript time-zone simulation based on the website's domain.
@@ -16,7 +16,8 @@ Timezone Manager Lite applies a local JavaScript time-zone simulation based on t
 - Unknown websites default to America/Los_Angeles.
 - User-defined exact-host and suffix rules override automatic classification.
 - Los Angeles daylight-saving transitions are handled by the IANA time-zone identifier.
-- The extension works offline after installation and does not read Clash/Mihomo settings or proxy state.
+- Global, China-domain and custom website settings can use browser-supported IANA time zones.
+- The extension works offline after installation; website classification is performed locally from bundled rules and the offline CN domain database.
 
 The extension modifies JavaScript Date and Intl in the page MAIN world. It does not change Windows time, IP location, server-side timestamps or the browser-kernel time zone. Workers and Service Workers may not follow the simulation.
 

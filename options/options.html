@@ -8,7 +8,6 @@
 </head>
 <body>
   <main class="wrap">
-    <datalist id="zoneList"></datalist>
     <header><div class="mark">TZ</div><div><h1>Timezone Manager Lite</h1><p>独立离线域名识别 · v0.0.2</p></div></header>
     <section class="card intro">
       <h2>默认时区策略</h2>
@@ -16,16 +15,16 @@
       <div class="rule"><span>Amazon / Google</span><strong>America/Los_Angeles · 洛杉矶</strong></div>
       <div class="rule"><span>百度 / DeepSeek</span><strong>Asia/Shanghai · 北京时间</strong></div>
       <div class="rule"><span>未知网站</span><strong id="defaultSummary">America/Los_Angeles · 洛杉矶时间</strong></div>
-      <p class="note">优先级：用户自定义规则 → 内置网站例外 → 中国域名后缀 → 离线中国域名数据库 → 未知网站默认时区。完全不读取 Clash / Mihomo 配置。</p>
+      <p class="note">优先级：用户自定义规则 → 内置网站例外 → 中国域名后缀 → 离线中国域名数据库 → 未知网站默认时区。</p>
     </section>
 
     <section class="card">
       <div class="section-head"><h2>全局设置</h2><label class="check"><input id="enabled" type="checkbox">启用时区模拟</label></div>
       <div class="form-grid">
         <label>未知网站默认时区
-          <input id="defaultTimezone" list="zoneList" type="text" autocomplete="off">
+          <div class="timezone-picker" data-timezone-picker><input id="defaultTimezone" type="text" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="defaultTimezoneMenu" placeholder="搜索或输入 IANA 时区"><button class="timezone-toggle" type="button" aria-label="显示常用时区" aria-expanded="false">▾</button><div id="defaultTimezoneMenu" class="timezone-menu" role="listbox" hidden></div></div><small class="field-hint">输入城市名或时区名称搜索；也可直接输入完整 IANA 时区。</small>
         </label>
-        <label>中国网站默认时区<input id="chinaTimezone" list="zoneList" type="text" autocomplete="off"></label>
+        <label class="timezone-field">中国网站默认时区<div class="timezone-picker" data-timezone-picker><input id="chinaTimezone" type="text" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="chinaTimezoneMenu" placeholder="搜索或输入 IANA 时区"><button class="timezone-toggle" type="button" aria-label="显示常用时区" aria-expanded="false">▾</button><div id="chinaTimezoneMenu" class="timezone-menu" role="listbox" hidden></div></div><small class="field-hint">例如 Asia/Tokyo、Europe/London、Asia/Singapore。</small></label>
         <label class="check inline-check"><input id="chinaDetectionEnabled" type="checkbox">启用中国域名自动识别（.cn / .中国 + 离线数据库）</label>
       </div>
       <button id="saveSettings" class="primary">保存全局设置</button>
@@ -34,11 +33,11 @@
 
     <section class="card">
       <h2>自定义域名规则</h2>
-      <p class="note top-note">自定义规则优先级最高。可将特定海外网站设为洛杉矶，也可将特殊中国网站设为北京时间。后缀匹配会同时覆盖根域名和子域名。</p>
+      <p class="note top-note">自定义规则优先级最高。可为任意网站指定不同 IANA 时区，也可覆盖内置网站规则和中国域名识别结果。后缀匹配会同时覆盖根域名和子域名。</p>
       <div class="rule-form">
         <label>域名或网址<input id="domainInput" type="text" placeholder="例如：example.com 或 https://example.com/path"></label>
         <label>匹配方式<select id="matchInput"><option value="suffix">域名后缀（含子域名）</option><option value="exact">仅精确域名</option></select></label>
-        <label>时区<input id="timezoneInput" list="zoneList" type="text" autocomplete="off"></label>
+        <label class="timezone-field">时区<div class="timezone-picker" data-timezone-picker><input id="timezoneInput" type="text" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="timezoneInputMenu" placeholder="搜索或输入 IANA 时区"><button class="timezone-toggle" type="button" aria-label="显示常用时区" aria-expanded="false">▾</button><div id="timezoneInputMenu" class="timezone-menu" role="listbox" hidden></div></div></label>
         <button id="addRule" class="secondary">添加规则</button>
       </div>
       <div id="customRules" class="custom-list"></div>
@@ -71,7 +70,7 @@
     <section class="card security">
       <h2>安全与兼容性说明</h2>
       <ul>
-        <li>完全脱离 Clash / Mihomo；不读取配置文件、规则集、控制器或代理状态。</li>
+        <li>域名识别和时区选择由扩展内置规则及离线中国域名数据库完成。</li>
         <li>不使用 debugger，不启动远程调试端口。</li>
         <li>不使用 fetch、XHR、WebSocket、外部 CDN 或远程脚本。</li>
         <li>仅声明 storage 与 activeTab 权限；不申请 cookies、history、webRequest、proxy 或 nativeMessaging。</li>
@@ -80,7 +79,7 @@
         <li>Worker、Service Worker、浏览器内部页面、服务器端时间及网站显式指定时区不保证跟随模拟。</li>
       </ul>
     </section>
-    <footer>Timezone Manager Lite v0.0.2 · 本地运行 · 不依赖网络分流工具</footer>
+    <footer>Timezone Manager Lite v0.0.2 · 本地运行 · 独立域名识别与时区模拟</footer>
   </main>
   <script src="../shared/defaults.js"></script>
   <script src="../shared/china-domains.js"></script>
