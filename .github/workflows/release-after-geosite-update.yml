@@ -12,7 +12,6 @@ on:
       - "popup/**"
       - "shared/**"
       - "README.md"
-      - "docs/STORE_LISTING.md"
       - "tests/**"
       - "tools/**"
       - ".github/workflows/release-after-geosite-update.yml"

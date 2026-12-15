@@ -1,15 +1,15 @@
-# Security Review — Timezone Manager Lite v2.0.1
+# Security Review — Timezone Manager Lite
 
 ## Extension permissions and access
 - Manifest permissions: `storage`, `activeTab`.
 - Static content scripts match all HTTP and HTTPS pages because automatic per-domain behavior is the product's core feature.
 - No `debugger`, `tabs`, `cookies`, `history`, `webRequest`, `proxy`, `scripting`, or `nativeMessaging` permission is declared.
-- Chrome displays an all-sites access warning. This is expected and disclosed in the Store listing.
+- Chrome displays an all-sites access warning. This is expected and disclosed in the extension settings.
 
 ## Extension runtime data handling
 - The extension reads the current frame's hostname to select a time-zone rule.
 - Settings are stored in `chrome.storage.local`.
-- Settings export/import includes only enable state, default time zone, China detection setting, and custom domain rules.
+- Settings export/import includes only enable state, default and China-domain time zones, China detection setting, and custom domain rules.
 - No cookies, passwords, page content, form values, browsing history, or proxy credentials are collected or transmitted.
 - The China-domain database is bundled with the extension.
 - The extension runtime contains no `fetch`, XHR, WebSocket, EventSource, sendBeacon, remote scripts, or external CDN calls.

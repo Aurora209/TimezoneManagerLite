@@ -26,12 +26,11 @@ The current source asset is also the same file the user originally supplied: SHA
 7. If the extracted database changed, updates the bundled data, source metadata, patch version, changelog, and release notes.
 8. The workflow opens or updates a pull request. It never auto-merges.
 
-After a maintainer reviews and merges the PR, `release-after-geosite-update.yml` runs the full tests, creates a GitHub Release, and optionally submits the new version to Chrome Web Store. Store submission is gated by the protected `chrome-web-store-unlisted` environment and `CWS_PUBLISH_ENABLED=true`.
+After a maintainer reviews and merges the PR, `release-after-geosite-update.yml` runs the full tests, creates a GitHub Release with the Chrome ZIP, unsigned Firefox XPI and Windows manager. Optional future Chrome Web Store submission is disabled unless explicitly configured. Store submission is gated by the protected `chrome-web-store-unlisted` environment and `CWS_PUBLISH_ENABLED=true`.
 
 ## Operational safety
 
 - No network access is added to extension runtime.
-- No Clash/Mihomo configuration is read.
 - No downloaded data is published without hash verification and a pull-request review.
 - Large or structurally unexpected source changes fail closed.
 - The Chrome Web Store listing visibility is configured manually as Unlisted in the Developer Dashboard; the API workflow does not change visibility.

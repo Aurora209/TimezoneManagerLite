@@ -2,12 +2,12 @@
 
 Last updated: 2026-12-15
 
-Timezone Manager Lite is a local-only Chrome extension.
+Timezone Manager Lite is a local-only browser extension for Chrome and Firefox.
 
 ## Information processed
-The extension reads the hostname of the current HTTP or HTTPS frame to select a time-zone rule. It stores only these settings in Chrome local extension storage:
+The extension reads the hostname of the current HTTP or HTTPS frame to select a time-zone rule. It stores only these settings in local browser extension storage:
 - Whether time-zone simulation is enabled.
-- The default time zone.
+- The default time zone and China-domain default time zone.
 - Whether China-domain detection is enabled.
 - User-defined domain rules.
 
@@ -24,4 +24,6 @@ The `storage` permission stores settings locally. The `activeTab` permission is 
 The extension patches JavaScript Date and Intl in the page's MAIN world. It does not change the operating system time zone or browser kernel time zone. Websites may detect or override the patch; Worker and Service Worker contexts may not follow it.
 
 ## Contact
-For privacy questions or support, use the contact information provided on the Chrome Web Store listing.
+For privacy questions or support, use the [GitHub issue tracker](https://github.com/Aurora209/TimezoneManagerLite/issues).
+
+The separate Windows installation manager contacts GitHub to check and download releases. This does not add network requests to the browser extension.

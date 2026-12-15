@@ -5,8 +5,8 @@
 - Preserve existing built-in exceptions and settings backups.
 - Add fractional-offset and daylight-saving regression tests.
 
-## v0.0.1 — First Chrome Web Store release
-- First Chrome Web Store distribution version.
+## v0.0.1 — First GitHub release
+- First formal GitHub distribution version.
 - Independent offline domain classification with China domains mapped to Asia/Shanghai and the configured overseas/default policy mapped to America/Los_Angeles.
 - Includes settings export/import, GPL-3.0 licensing, GeoSite CN attribution, automated tests, and GitHub-based upstream data review workflow.
 
