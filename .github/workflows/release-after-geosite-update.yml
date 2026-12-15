@@ -14,6 +14,7 @@ on:
       - "README.md"
       - "docs/STORE_LISTING.md"
       - "tests/**"
+      - "tools/**"
       - ".github/workflows/release-after-geosite-update.yml"
   workflow_dispatch:
   workflow_call:
@@ -79,6 +80,7 @@ jobs:
           node tests/test-migration.cjs
           python tests/test-geosite-parser.py
           node tests/audit-source.cjs
+          python tests/test-firefox-package.py
       - name: Read and validate version
         id: version
         run: |
@@ -91,6 +93,11 @@ jobs:
           mkdir -p dist
           python tools/package-extension.py --output "dist/TimezoneManagerLite_${VERSION}_ChromeStore.zip"
           sha256sum "dist/TimezoneManagerLite_${VERSION}_ChromeStore.zip" > "dist/TimezoneManagerLite_${VERSION}_ChromeStore.zip.sha256"
+      - name: Build unsigned Firefox XPI
+        run: |
+          VERSION="$(python -c "import json; print(json.load(open('manifest.json'))['version'])")"
+          python tools/package-extension.py --browser firefox --output "dist/TimezoneManagerLite_${VERSION}_Firefox_unsigned.xpi"
+          sha256sum "dist/TimezoneManagerLite_${VERSION}_Firefox_unsigned.xpi" > "dist/TimezoneManagerLite_${VERSION}_Firefox_unsigned.xpi.sha256"
       - uses: actions/download-artifact@v4
         with:
           name: windows-manager-release
@@ -114,9 +121,10 @@ jobs:
               gh release upload "$TAG" "dist/$ZIP" "dist/$ZIP.sha256"
             fi
             gh release upload "$TAG" manager-dist/TimezoneManagerLite-Manager.exe manager-dist/TimezoneManagerLite-Manager.exe.sha256 --clobber
+            gh release upload "$TAG" dist/*_Firefox_unsigned.xpi dist/*_Firefox_unsigned.xpi.sha256 --clobber
             echo "created=false" >> "$GITHUB_OUTPUT"
           else
-            gh release create "$TAG" "dist/$ZIP" "dist/$ZIP.sha256" manager-dist/TimezoneManagerLite-Manager.exe manager-dist/TimezoneManagerLite-Manager.exe.sha256 --target "$GITHUB_SHA" --title "Timezone Manager Lite $TAG" --notes-file "docs/RELEASE_NOTES_v${VERSION}.md"
+            gh release create "$TAG" "dist/$ZIP" "dist/$ZIP.sha256" dist/*_Firefox_unsigned.xpi dist/*_Firefox_unsigned.xpi.sha256 manager-dist/TimezoneManagerLite-Manager.exe manager-dist/TimezoneManagerLite-Manager.exe.sha256 --target "$GITHUB_SHA" --title "Timezone Manager Lite $TAG" --notes-file "docs/RELEASE_NOTES_v${VERSION}.md"
             echo "created=true" >> "$GITHUB_OUTPUT"
           fi
 

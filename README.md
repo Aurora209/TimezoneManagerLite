@@ -27,3 +27,6 @@ The first intended Chrome Web Store version is 0.0.1 (Unlisted). The earlier v2.
 
 ## GeoSite CN upstream sync
 GitHub Actions checks MetaCubeX/meta-rules-dat daily, verifies the upstream asset SHA-256, extracts CN, and opens a review PR. The extension itself remains offline.
+
+## Firefox
+Firefox 128+ has a separate unsigned XPI build in GitHub Releases. Load it temporarily via `about:debugging#/runtime/this-firefox`. Restarting Firefox removes the temporary installation. Permanent installation in standard Firefox requires Mozilla signing; no signature is claimed. Shared JavaScript and settings remain offline. Actual Firefox runtime behavior requires browser testing. Windows manager provides a Firefox loading and download shortcut, not silent installation.

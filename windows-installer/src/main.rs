@@ -104,6 +104,13 @@ fn open_chrome()->Result<String>{
     for p in candidates.into_iter().flatten(){let exe=PathBuf::from(p).join("Google/Chrome/Application/chrome.exe");if exe.is_file(){Command::new(exe).arg("chrome://extensions/").spawn()?;return Ok("已打开 Chrome 扩展管理页面。".into())}}
     bail!("未能自动找到 Chrome。请在浏览器地址栏手动打开 chrome://extensions/。")
 }
+fn open_firefox()->Result<String>{
+    for p in [std::env::var_os("PROGRAMFILES"),std::env::var_os("PROGRAMFILES(X86)"),std::env::var_os("LOCALAPPDATA")].into_iter().flatten(){
+        let exe=PathBuf::from(p).join("Mozilla Firefox/firefox.exe");
+        if exe.is_file(){Command::new(exe).arg("about:debugging#/runtime/this-firefox").spawn()?;return Ok("已打开 Firefox 临时扩展加载页面。请从 GitHub 下载 Firefox 专用 XPI。".into())}
+    }
+    bail!("未找到 Firefox，请手动打开 about:debugging#/runtime/this-firefox")
+}
 struct App{status:String, pending:Option<mpsc::Receiver<Result<String>>>,confirm:bool,roll:bool}
 impl App{
     fn run(&mut self,ctx:&egui::Context, task:fn()->Result<String>){let(tx,rx)=mpsc::channel();self.pending=Some(rx);self.status="正在处理，请稍候……".into();let ctx=ctx.clone();std::thread::spawn(move||{let _=tx.send(task());ctx.request_repaint();});}
@@ -151,6 +158,9 @@ impl eframe::App for App{
                     ui.end_row();
                     if ui.add_sized([310.0,42.0],egui::Button::new("打开安装目录")).clicked(){self.status=open_folder().unwrap_or_else(|e|format!("操作失败：{e}"))}
                     if ui.add_sized([310.0,42.0],egui::Button::new("打开 Chrome 扩展管理")).clicked(){self.status=open_chrome().unwrap_or_else(|e|format!("操作失败：{e}"))}
+                    ui.end_row();
+                    if ui.add_sized([310.0,42.0],egui::Button::new("打开 Firefox 扩展加载")).clicked(){self.status=open_firefox().unwrap_or_else(|e|format!("操作失败：{e}"))}
+                    if ui.add_sized([310.0,42.0],egui::Button::new("下载 Firefox 安装包")).clicked(){self.status=match Command::new("explorer.exe").arg("https://github.com/Aurora209/TimezoneManagerLite/releases").spawn(){Ok(_)=>"请选择 Firefox_unsigned.xpi（临时加载版）".into(),Err(e)=>format!("操作失败：{e}")};}
                     ui.end_row();
                 });
             });

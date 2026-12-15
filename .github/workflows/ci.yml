@@ -33,6 +33,8 @@ jobs:
         run: node tests/test-migration.cjs
       - name: Run GeoSite protobuf parser tests
         run: python tests/test-geosite-parser.py
+      - name: Test Firefox package
+        run: python tests/test-firefox-package.py
       - name: Run static security audit
         run: node tests/audit-source.cjs
       - name: Build Chrome Web Store package

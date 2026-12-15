@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 import argparse
 import hashlib
+import json
 import pathlib
 import zipfile
 
@@ -17,6 +18,7 @@ ALLOW = [
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--output", required=True)
+    parser.add_argument("--browser", choices=["chrome", "firefox"], default="chrome")
     args = parser.parse_args()
     output = pathlib.Path(args.output)
     output.parent.mkdir(parents=True, exist_ok=True)
@@ -30,7 +32,18 @@ def main():
             info = zipfile.ZipInfo(name, date_time=(2026, 1, 1, 0, 0, 0))
             info.compress_type = zipfile.ZIP_DEFLATED
             info.external_attr = 0o100644 << 16
-            archive.writestr(info, (ROOT / name).read_bytes())
+            data = (ROOT / name).read_bytes()
+            if name == "manifest.json" and args.browser == "firefox":
+                manifest = json.loads(data)
+                manifest.pop("minimum_chrome_version", None)
+                manifest["browser_specific_settings"] = {"gecko": {
+                    "id": "timezone-manager-lite@aurora209.github.io",
+                    "strict_min_version": "128.0",
+                    "data_collection_permissions": {"required": ["none"]}
+                }}
+                manifest["options_ui"] = {"page": manifest.pop("options_page"), "open_in_tab": True}
+                data = (json.dumps(manifest, indent=2) + "\n").encode("utf-8")
+            archive.writestr(info, data)
     digest = hashlib.sha256(output.read_bytes()).hexdigest()
     print(f"package={output}")
     print(f"sha256={digest}")
