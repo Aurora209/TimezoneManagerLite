@@ -12,8 +12,9 @@
   function cleanSettings(value) {
     return {
       enabled: value.enabled !== false,
-      defaultTimezone: value.defaultTimezone === "Asia/Shanghai" ? "Asia/Shanghai" : "America/Los_Angeles",
+      defaultTimezone: globalThis.TZMDomains.validZone(value.defaultTimezone) ? value.defaultTimezone : "America/Los_Angeles",
       chinaDetectionEnabled: value.chinaDetectionEnabled !== false,
+      chinaTimezone: globalThis.TZMDomains.validZone(value.chinaTimezone) ? value.chinaTimezone : "Asia/Shanghai",
       customRules: Array.isArray(value.customRules) ? value.customRules.map(globalThis.TZMDomains.normalizeRule).filter(Boolean).slice(0, 500) : []
     };
   }
@@ -41,7 +42,7 @@
       const domain = document.createElement("strong");
       domain.textContent = rule.domain;
       const detail = document.createElement("small");
-      detail.textContent = (rule.match === "exact" ? "精确匹配" : "后缀匹配") + " · " + (rule.timezone === "America/Los_Angeles" ? "洛杉矶时间" : "北京时间");
+      detail.textContent = (rule.match === "exact" ? "精确匹配" : "后缀匹配") + " · " + rule.timezone;
       info.append(domain, detail);
       const remove = document.createElement("button");
       remove.className = "remove";
@@ -62,6 +63,9 @@
     settings = cleanSettings(await chrome.storage.local.get(globalThis.TZM_DEFAULTS));
     $("enabled").checked = settings.enabled;
     $("defaultTimezone").value = settings.defaultTimezone;
+    $("chinaTimezone").value = settings.chinaTimezone || "Asia/Shanghai";
+    $("defaultSummary").textContent = settings.defaultTimezone;
+    $("chinaSummary").textContent = settings.chinaTimezone || "Asia/Shanghai";
     $("chinaDetectionEnabled").checked = settings.chinaDetectionEnabled;
     $("domainCount").textContent = Number(globalThis.TZM_CHINA_DOMAIN_COUNT || 0).toLocaleString("en-US");
     renderRules();
@@ -70,9 +74,13 @@
   $("saveSettings").addEventListener("click", async () => {
     try {
       settings.enabled = $("enabled").checked;
+      if (!globalThis.TZMDomains.validZone($("defaultTimezone").value) || !globalThis.TZMDomains.validZone($("chinaTimezone").value)) throw new Error("请输入有效的 IANA 时区。");
       settings.defaultTimezone = $("defaultTimezone").value;
+      settings.chinaTimezone = $("chinaTimezone").value;
       settings.chinaDetectionEnabled = $("chinaDetectionEnabled").checked;
       await persist();
+      $("defaultSummary").textContent = settings.defaultTimezone;
+      $("chinaSummary").textContent = settings.chinaTimezone;
       message("设置已保存。已打开的网页会收到更新；如个别页面未更新，请刷新。", false);
     } catch (error) {
       message(error.message || "保存失败", true);
@@ -141,6 +149,9 @@
       await persist();
       $("enabled").checked = settings.enabled;
       $("defaultTimezone").value = settings.defaultTimezone;
+    $("chinaTimezone").value = settings.chinaTimezone || "Asia/Shanghai";
+    $("defaultSummary").textContent = settings.defaultTimezone;
+    $("chinaSummary").textContent = settings.chinaTimezone || "Asia/Shanghai";
       $("chinaDetectionEnabled").checked = settings.chinaDetectionEnabled;
       renderRules();
       message("设置导入成功。当前页面会收到更新；其他页面如未更新请刷新。", false, "migrationMessage");
@@ -149,5 +160,9 @@
     }
   });
 
+  for (const zone of globalThis.TZMDomains.VALID_ZONES) {
+    const opt = document.createElement("option"); opt.value = zone; $("zoneList").append(opt);
+  }
+  $("timezoneInput").value = "America/Los_Angeles";
   load().catch(error => message(error.message || "读取设置失败", true));
 })();

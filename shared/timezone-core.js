@@ -357,7 +357,9 @@
   }
 
   function apply(zone) {
-    if (zone !== "America/Los_Angeles" && zone !== "Asia/Shanghai") {
+    let valid = false;
+    try { if (typeof zone === "string" && /^[A-Za-z][A-Za-z0-9_+/-]*$/.test(zone)) { new NativeDateTimeFormat("en-US", {timeZone: zone}); valid = true; } } catch (_) {}
+    if (!valid) {
       restore();
       return { applied: false, zone: null };
     }

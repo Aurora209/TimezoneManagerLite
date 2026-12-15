@@ -1,8 +1,9 @@
-# Timezone Manager Lite v0.0.1
+# Timezone Manager Lite v0.0.2
 
 Independent offline domain classification for Chrome Manifest V3. No Clash/Mihomo dependency, no debugger API, no remote debugging port, and no extension-runtime network requests.
 
 ## Time-zone policy
+Global and China-domain defaults and custom rules accept browser-supported IANA zones. Built-in exceptions remain unchanged.
 1. User-defined domain rules (highest priority).
 2. Built-in exceptions: Amazon and Google -> America/Los_Angeles; Baidu and DeepSeek -> Asia/Shanghai.
 3. China country-code / IDN suffixes -> Asia/Shanghai.

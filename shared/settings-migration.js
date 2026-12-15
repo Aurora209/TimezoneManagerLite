@@ -2,24 +2,25 @@
   "use strict";
   const SCHEMA = "timezone-manager-lite-settings";
   const SCHEMA_VERSION = 1;
-  const VALID_ZONES = new Set(["Asia/Shanghai", "America/Los_Angeles"]);
 
   function normalizeSettings(value, domains) {
     if (!value || typeof value !== "object" || Array.isArray(value)) {
       throw new Error("Settings object is missing or invalid.");
     }
     if (typeof value.enabled !== "boolean") throw new Error("Invalid enabled setting.");
-    if (!VALID_ZONES.has(value.defaultTimezone)) throw new Error("Invalid default timezone.");
+    if (!domains.validZone(value.defaultTimezone)) throw new Error("Invalid default timezone.");
     if (typeof value.chinaDetectionEnabled !== "boolean") throw new Error("Invalid China detection setting.");
     if (!Array.isArray(value.customRules) || value.customRules.length > 500) {
       throw new Error("Custom rule list is invalid or exceeds 500 rules.");
     }
+    if (value.chinaTimezone !== undefined && !domains.validZone(value.chinaTimezone)) throw new Error("Invalid China timezone.");
     const rules = value.customRules.map(rule => domains.normalizeRule(rule));
     if (rules.some(rule => !rule)) throw new Error("The backup contains an invalid custom domain rule.");
     return {
       enabled: value.enabled,
       defaultTimezone: value.defaultTimezone,
       chinaDetectionEnabled: value.chinaDetectionEnabled,
+      ...(value.chinaTimezone === undefined ? {} : {chinaTimezone: value.chinaTimezone}),
       customRules: rules
     };
   }

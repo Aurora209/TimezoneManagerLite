@@ -9,6 +9,7 @@
     enabled: true,
     defaultTimezone: "America/Los_Angeles",
     chinaDetectionEnabled: true,
+    chinaTimezone: "Asia/Shanghai",
     customRules: []
   };
 
@@ -28,8 +29,9 @@
     if (!next || typeof next !== "object") return;
     config = {
       enabled: next.enabled !== false,
-      defaultTimezone: next.defaultTimezone === "Asia/Shanghai" ? "Asia/Shanghai" : "America/Los_Angeles",
+      defaultTimezone: globalThis.TZMDomains.validZone(next.defaultTimezone) ? next.defaultTimezone : "America/Los_Angeles",
       chinaDetectionEnabled: next.chinaDetectionEnabled !== false,
+      chinaTimezone: globalThis.TZMDomains.validZone(next.chinaTimezone) ? next.chinaTimezone : "Asia/Shanghai",
       customRules: Array.isArray(next.customRules) ? next.customRules.slice(0, 500) : []
     };
     apply();

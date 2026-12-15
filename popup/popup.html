@@ -10,7 +10,7 @@
   <main class="panel">
     <header class="header">
       <div class="mark">TZ</div>
-      <div><h1>Timezone Manager Lite</h1><p>独立离线域名识别 · v0.0.1</p></div>
+      <div><h1>Timezone Manager Lite</h1><p>独立离线域名识别 · v0.0.2</p></div>
     </header>
     <section class="status-card">
       <div class="label">当前网站</div>
@@ -22,8 +22,8 @@
     <section class="summary">
       <div><span class="dot blue"></span><span>Amazon / Google</span><strong>洛杉矶</strong></div>
       <div><span class="dot green"></span><span>百度 / DeepSeek</span><strong>北京时间</strong></div>
-      <div><span class="dot green"></span><span>中国域名 / 离线库</span><strong>北京时间</strong></div>
-      <div><span class="dot gray"></span><span>未知网站</span><strong>洛杉矶</strong></div>
+      <div><span class="dot green"></span><span>中国域名 / 离线库</span><strong id="chinaSummary">北京时间</strong></div>
+      <div><span class="dot gray"></span><span>未知网站</span><strong id="defaultSummary">洛杉矶</strong></div>
     </section>
     <button id="openOptions" class="primary">域名规则与安全设置</button>
     <p class="footnote">独立于网络代理规则。仅模拟网页主线程中的 Date / Intl；Worker、Service Worker、浏览器内部页面及服务器时间不保证同步。</p>

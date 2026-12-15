@@ -8,13 +8,14 @@
 </head>
 <body>
   <main class="wrap">
-    <header><div class="mark">TZ</div><div><h1>Timezone Manager Lite</h1><p>独立离线域名识别 · v0.0.1</p></div></header>
+    <datalist id="zoneList"></datalist>
+    <header><div class="mark">TZ</div><div><h1>Timezone Manager Lite</h1><p>独立离线域名识别 · v0.0.2</p></div></header>
     <section class="card intro">
       <h2>默认时区策略</h2>
-      <div class="rule"><span>中国域名 / 离线中国域名库</span><strong>Asia/Shanghai · 北京时间</strong></div>
+      <div class="rule"><span>中国域名 / 离线中国域名库</span><strong id="chinaSummary">Asia/Shanghai · 北京时间</strong></div>
       <div class="rule"><span>Amazon / Google</span><strong>America/Los_Angeles · 洛杉矶</strong></div>
       <div class="rule"><span>百度 / DeepSeek</span><strong>Asia/Shanghai · 北京时间</strong></div>
-      <div class="rule"><span>未知网站</span><strong>America/Los_Angeles · 洛杉矶时间</strong></div>
+      <div class="rule"><span>未知网站</span><strong id="defaultSummary">America/Los_Angeles · 洛杉矶时间</strong></div>
       <p class="note">优先级：用户自定义规则 → 内置网站例外 → 中国域名后缀 → 离线中国域名数据库 → 未知网站默认时区。完全不读取 Clash / Mihomo 配置。</p>
     </section>
 
@@ -22,11 +23,9 @@
       <div class="section-head"><h2>全局设置</h2><label class="check"><input id="enabled" type="checkbox">启用时区模拟</label></div>
       <div class="form-grid">
         <label>未知网站默认时区
-          <select id="defaultTimezone">
-            <option value="America/Los_Angeles">America/Los_Angeles · 洛杉矶时间</option>
-            <option value="Asia/Shanghai">Asia/Shanghai · 北京时间</option>
-          </select>
+          <input id="defaultTimezone" list="zoneList" type="text" autocomplete="off">
         </label>
+        <label>中国网站默认时区<input id="chinaTimezone" list="zoneList" type="text" autocomplete="off"></label>
         <label class="check inline-check"><input id="chinaDetectionEnabled" type="checkbox">启用中国域名自动识别（.cn / .中国 + 离线数据库）</label>
       </div>
       <button id="saveSettings" class="primary">保存全局设置</button>
@@ -39,7 +38,7 @@
       <div class="rule-form">
         <label>域名或网址<input id="domainInput" type="text" placeholder="例如：example.com 或 https://example.com/path"></label>
         <label>匹配方式<select id="matchInput"><option value="suffix">域名后缀（含子域名）</option><option value="exact">仅精确域名</option></select></label>
-        <label>时区<select id="timezoneInput"><option value="America/Los_Angeles">洛杉矶时间</option><option value="Asia/Shanghai">北京时间</option></select></label>
+        <label>时区<input id="timezoneInput" list="zoneList" type="text" autocomplete="off"></label>
         <button id="addRule" class="secondary">添加规则</button>
       </div>
       <div id="customRules" class="custom-list"></div>
@@ -49,7 +48,7 @@
 
     <section class="card">
       <h2>设置迁移与备份</h2>
-      <p class="note top-note">更换 Chrome Web Store 版本或浏览器配置文件前，先导出设置；在新扩展中导入即可恢复默认时区、开关、中国域名识别和自定义规则。备份不包含浏览记录、Cookie 或网页内容。</p>
+      <p class="note top-note">更新 GitHub 版本或更换浏览器配置文件前，先导出设置；在新扩展中导入即可恢复默认时区、开关、中国域名识别和自定义规则。备份不包含浏览记录、Cookie 或网页内容。</p>
       <div class="migration-actions">
         <button id="exportSettings" class="secondary">导出设置备份</button>
         <button id="importSettings" class="secondary">导入设置备份</button>
@@ -66,7 +65,7 @@
         <div class="source-item"><span>匹配方式</span><strong>根域名及子域名</strong></div>
         <div class="source-item"><span>网络访问</span><strong>扩展运行时离线；GitHub Actions 构建时同步</strong></div>
       </div>
-      <p class="note">该数据库随扩展离线运行。GitHub Actions 定期检查上游并生成审查 PR；只有审查合并并发布新版本后，Chrome 才会收到更新。扩展运行时不会连接上游。</p>
+      <p class="note">该数据库随扩展离线运行。GitHub Actions 定期检查上游并生成审查 PR；只有审查合并并发布新版本后，用户下载并重新加载后才会收到更新。扩展运行时不会连接上游。</p>
     </section>
 
     <section class="card security">
@@ -81,7 +80,7 @@
         <li>Worker、Service Worker、浏览器内部页面、服务器端时间及网站显式指定时区不保证跟随模拟。</li>
       </ul>
     </section>
-    <footer>Timezone Manager Lite v2.0.1 · 本地运行 · 不依赖网络分流工具</footer>
+    <footer>Timezone Manager Lite v0.0.2 · 本地运行 · 不依赖网络分流工具</footer>
   </main>
   <script src="../shared/defaults.js"></script>
   <script src="../shared/china-domains.js"></script>

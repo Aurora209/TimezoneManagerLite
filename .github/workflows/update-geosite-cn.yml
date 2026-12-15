@@ -52,7 +52,7 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git switch -C "$BRANCH"
-          git add shared/china-domains.js reports/source-info.json reports/GEOSITE_UPSTREAM.md manifest.json CHANGELOG.md docs/RELEASE_NOTES_v*.md
+          git add options/options.html popup/popup.html shared/china-domains.js reports/source-info.json reports/GEOSITE_UPSTREAM.md manifest.json CHANGELOG.md docs/RELEASE_NOTES_v*.md
           git commit -m "chore: update GeoSite CN from upstream"
           git push --force origin "$BRANCH"
           PR_NUMBER="$(gh pr list --base main --head "$BRANCH" --state open --json number --jq '.[0].number // empty')"

@@ -6,14 +6,21 @@
     enabled: true,
     defaultTimezone: "America/Los_Angeles",
     chinaDetectionEnabled: true,
+    chinaTimezone: "Asia/Shanghai",
     customRules: []
   };
 
+  const NativeZoneFormatter = Intl.DateTimeFormat;
+  function validZone(zone) {
+    if (typeof zone !== "string" || zone.length > 100 || !/^[A-Za-z][A-Za-z0-9_+/-]*$/.test(zone)) return false;
+    try { new NativeZoneFormatter("en-US", { timeZone: zone }); return true; } catch (_) { return false; }
+  }
   function sanitize(value) {
     return {
       enabled: value.enabled !== false,
-      defaultTimezone: value.defaultTimezone === "Asia/Shanghai" ? "Asia/Shanghai" : "America/Los_Angeles",
+      defaultTimezone: validZone(value.defaultTimezone) ? value.defaultTimezone : "America/Los_Angeles",
       chinaDetectionEnabled: value.chinaDetectionEnabled !== false,
+      chinaTimezone: validZone(value.chinaTimezone) ? value.chinaTimezone : "Asia/Shanghai",
       customRules: Array.isArray(value.customRules) ? value.customRules.slice(0, 500) : []
     };
   }
@@ -37,7 +44,7 @@
 
   refresh();
   chrome.storage.onChanged.addListener((changes, areaName) => {
-    if (areaName === "local" && ["enabled", "defaultTimezone", "chinaDetectionEnabled", "customRules"].some(key => changes[key])) {
+    if (areaName === "local" && ["enabled", "defaultTimezone", "chinaDetectionEnabled", "chinaTimezone", "customRules"].some(key => changes[key])) {
       refresh();
     }
   });

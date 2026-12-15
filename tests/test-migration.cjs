@@ -20,3 +20,6 @@ assert.throws(() => migration.parseImport('{"schema":"wrong"}', domains), /Unsup
 assert.throws(() => migration.parseImport(JSON.stringify({ ...payload, settings: { ...source, customRules: [{ domain: 'bad domain', match: 'suffix', timezone: 'Asia/Shanghai' }] } }), domains), /invalid custom domain rule/);
 assert.throws(() => migration.parseImport('x'.repeat(1024 * 1024 + 1), domains), /larger than 1 MB/);
 console.log('PASS: settings export/import schema, validation, and rule preservation');
+
+const multi = {...source, defaultTimezone:'Europe/London',chinaTimezone:'Asia/Tokyo',customRules:[{domain:'example.com',match:'suffix',timezone:'Asia/Kathmandu'}]};
+assert.deepEqual(migration.parseImport(JSON.stringify(migration.createExport(multi,'0.0.2',new Date(),domains)),domains),multi);

@@ -1,5 +1,5 @@
 {
-  "version": "0.0.1",
+  "version": "0.0.2",
   "mode": "independent_offline_domain_classifier",
   "clash_dependency": false,
   "mihomo_dependency": false,
@@ -65,5 +65,6 @@
   },
   "source_dataset_upstream_tag": "latest",
   "source_dataset_upstream_release_name": "Release 2026-12-14 18:03",
-  "source_dataset_upstream_published_at": "2026-12-14T10:05:56Z"
+  "source_dataset_upstream_published_at": "2026-12-14T10:05:56Z",
+  "china_timezone": "Asia/Shanghai"
 }

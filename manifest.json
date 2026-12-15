@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
   "name": "Timezone Manager Lite",
-  "version": "0.0.1",
-  "description": "Timezone Manager Lite v0.0.1: automatically applies Beijing or Los Angeles time zones by website domain. Works offline.",
+  "version": "0.0.2",
+  "description": "Apply website-specific IANA time zones using offline domain rules.",
   "minimum_chrome_version": "120",
   "permissions": [
     "storage",

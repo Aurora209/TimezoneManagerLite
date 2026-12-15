@@ -52,6 +52,13 @@ try {
   assert.equal(china.getHours(), 20);
   assert.equal(china.getTimezoneOffset(), -480);
   assert.equal(new Intl.DateTimeFormat('en-US', { hour: '2-digit', hourCycle: 'h23' }).format(china), '20');
+  for (const [zone,winter,summer] of [['Asia/Tokyo',-540,-540],['Europe/London',0,-60],['America/New_York',300,240],['Asia/Kathmandu',-345,-345],['Australia/Adelaide',-630,-570],['UTC',0,0]]) {
+    assert.equal(core.apply(zone).applied,true);
+    assert.ok(new Date('2026-12-15T12:00:00Z').getTimezoneOffset() === winter);
+    assert.ok(new Date('2026-07-15T12:00:00Z').getTimezoneOffset() === summer);
+    assert.equal(new Intl.DateTimeFormat().resolvedOptions().timeZone,new NativeDateTimeFormat('en-US',{timeZone:zone}).resolvedOptions().timeZone);
+  }
+  assert.equal(core.apply('Invalid/Zone').applied,false);
   core.restore();
   assert.equal(global.Date, NativeDate);
   assert.equal(Intl.DateTimeFormat, NativeDateTimeFormat);

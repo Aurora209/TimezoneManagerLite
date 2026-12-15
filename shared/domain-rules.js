@@ -1,7 +1,12 @@
 (function (root) {
   "use strict";
 
-  const VALID_ZONES = new Set(["Asia/Shanghai", "America/Los_Angeles"]);
+  const NativeZoneFormatter = Intl.DateTimeFormat;
+  function validZone(zone) {
+    if (typeof zone !== "string" || zone.length > 100 || !/^[A-Za-z][A-Za-z0-9_+/-]*$/.test(zone)) return false;
+    try { new NativeZoneFormatter("en-US", { timeZone: zone }); return true; } catch (_) { return false; }
+  }
+  const VALID_ZONES = new Set(["Asia/Shanghai", "America/Los_Angeles", "UTC", ...Intl.supportedValuesOf("timeZone")]);
   const CHINA_SUFFIXES = ["cn", "xn--fiqs8s", "xn--zfr164b"];
 
   // These are independent, built-in exceptions and are evaluated before the country-domain database.
@@ -33,7 +38,7 @@
     const domain = normalizeHost(rule.domain);
     const timezone = String(rule.timezone || "");
     const match = rule.match === "exact" ? "exact" : "suffix";
-    if (!domain || !VALID_ZONES.has(timezone) || domain.includes(":")) return null;
+    if (!domain || !validZone(timezone) || domain.includes(":")) return null;
     return { domain, match, timezone };
   }
 
@@ -118,7 +123,7 @@
   function resolve(host, settings) {
     const normalized = normalizeHost(host);
     const config = settings && typeof settings === "object" ? settings : {};
-    const defaultTimezone = VALID_ZONES.has(config.defaultTimezone) ? config.defaultTimezone : "America/Los_Angeles";
+    const defaultTimezone = validZone(config.defaultTimezone) ? config.defaultTimezone : "America/Los_Angeles";
     const customRules = Array.isArray(config.customRules) ? config.customRules : [];
 
     if (!normalized) {
@@ -142,11 +147,11 @@
     if (config.chinaDetectionEnabled !== false) {
       const suffix = chinaSuffixMatch(normalized);
       if (suffix) {
-        return { host: normalized, timezone: "Asia/Shanghai", category: "china", reason: "中国国家/地区域名后缀自动识别", matchedDomain: "." + suffix };
+        return { host: normalized, timezone: validZone(config.chinaTimezone) ? config.chinaTimezone : "Asia/Shanghai", category: "china", reason: "中国国家/地区域名后缀自动识别", matchedDomain: "." + suffix };
       }
       const matched = chinaDatabaseMatch(normalized);
       if (matched) {
-        return { host: normalized, timezone: "Asia/Shanghai", category: "china", reason: "命中离线中国域名数据库", matchedDomain: matched };
+        return { host: normalized, timezone: validZone(config.chinaTimezone) ? config.chinaTimezone : "Asia/Shanghai", category: "china", reason: "命中离线中国域名数据库", matchedDomain: matched };
       }
     }
 
@@ -155,6 +160,7 @@
 
   const api = {
     VALID_ZONES: Array.from(VALID_ZONES),
+    validZone,
     CHINA_SUFFIXES: CHINA_SUFFIXES.slice(),
     BUILTIN_RULES: BUILTIN_RULES.map(rule => Object.assign({}, rule)),
     normalizeHost,

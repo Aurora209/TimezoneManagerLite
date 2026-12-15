@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.0.2
+- Add browser-supported IANA time zones for global, China-domain and custom website rules.
+- Preserve existing built-in exceptions and settings backups.
+- Add fractional-offset and daylight-saving regression tests.
+
 ## v0.0.1 — First Chrome Web Store release
 - First Chrome Web Store distribution version.
 - Independent offline domain classification with China domains mapped to Asia/Shanghai and the configured overseas/default policy mapped to America/Los_Angeles.

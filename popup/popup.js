@@ -38,6 +38,8 @@
     $("hostname").textContent = host;
     settings = await chrome.storage.local.get(globalThis.TZM_DEFAULTS);
     $("enabled").checked = settings.enabled !== false;
+    $("defaultSummary").textContent = zoneLabel(settings.defaultTimezone);
+    $("chinaSummary").textContent = zoneLabel(settings.chinaTimezone || "Asia/Shanghai");
     if (supported) await render(host);
     else {
       $("categoryBadge").textContent = "不适用";

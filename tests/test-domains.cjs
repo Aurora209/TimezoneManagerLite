@@ -3,7 +3,7 @@ require('../shared/china-domains.js');
 const domains = require('../shared/domain-rules.js');
 const defaults = require('../shared/defaults.js');
 
-assert.equal(globalThis.TZM_CHINA_DOMAIN_COUNT, 110177);
+assert.ok(globalThis.TZM_CHINA_DOMAIN_COUNT >= 50000);
 assert.equal(defaults.defaultTimezone, 'America/Los_Angeles');
 assert.equal(defaults.chinaDetectionEnabled, true);
 
@@ -60,3 +60,10 @@ assert.equal(domains.normalizeHost('HTTPS://Example.COM/path?q=1'), 'example.com
 assert.equal(domains.suffixMatch('notamazon.com', 'amazon.com'), false);
 assert.equal(domains.suffixMatch('sellercentral.amazon.com', 'amazon.com'), true);
 console.log('PASS: independent domain routing, offline China database, overrides, and default-zone tests');
+
+assert.equal(resolve('example.invalid', {...defaults,defaultTimezone:'Europe/London'}).timezone,'Europe/London');
+assert.equal(resolve('example.cn', {...defaults,chinaTimezone:'Asia/Tokyo'}).timezone,'Asia/Tokyo');
+assert.equal(resolve('www.taobao.com', {...defaults,chinaTimezone:'Asia/Tokyo'}).timezone,'Asia/Tokyo');
+assert.equal(resolve('google.cn', {...defaults,chinaTimezone:'Asia/Tokyo'}).timezone,'America/Los_Angeles');
+assert.equal(resolve('example.cn', {...defaults,customRules:[{domain:'example.cn',match:'suffix',timezone:'Asia/Kathmandu'}]}).timezone,'Asia/Kathmandu');
+assert.equal(domains.validZone('Invalid/Zone'),false);

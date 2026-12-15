@@ -4,6 +4,7 @@
     enabled: true,
     defaultTimezone: "America/Los_Angeles",
     chinaDetectionEnabled: true,
+    chinaTimezone: "Asia/Shanghai",
     customRules: []
   });
   root.TZM_DEFAULTS = defaults;
