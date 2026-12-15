@@ -1,5 +1,38 @@
-# Windows installation manager 0.1.0
-Independent Rust GUI tool. The extension manifest and existing releases are unchanged.
-Installs stable v0.x extension releases (not the old v2.x development candidate) to %LOCALAPPDATA%/TimezoneManagerLite/Extension. Checks the GitHub asset SHA-256 digest before extracting, checks required files, and retains previous files for rollback. Local file check is not a full hash audit. The manager requires Internet access but the extension remains offline. No administrator rights or browser policy changes.
-First use: export settings from your old extension, install to the fixed directory, load unpacked in Chrome, import settings and disable the old copy. Subsequent updates retain the fixed path. Reload in Chrome after updates or repairs. Rollback does not revert settings. The tool is unsigned; Windows may display a warning.
-Build: cargo test and cargo build --release. The combined release workflow builds the extension and manager together. Existing release extension ZIP is compared byte-for-byte and retained; manager EXE and its checksum are added or refreshed on that release. Actual Chrome and Windows GUI acceptance testing is required.
+# Timezone Manager Lite Windows 安装管理器 0.1.0
+
+## 功能
+- 安装、更新和修复 Chrome 扩展。
+- 从 GitHub Releases 检查最新稳定版 v0.x。
+- 下载前验证 GitHub Release 提供的 SHA-256。
+- 检查 ZIP 路径、符号链接、解压大小及必要文件。
+- 固定安装目录：`%LOCALAPPDATA%\\TimezoneManagerLite\\Extension`。
+- 更新时保留上一版本，支持手动回滚。
+- 打开扩展目录和 Chrome 扩展管理页面。
+
+## 首次迁移
+1. 在当前旧扩展设置页点击“导出设置备份”，保存 JSON。
+2. 运行管理器，点击“安装 / 更新 / 修复扩展”。
+3. 安装完成后点击“打开 Chrome 扩展管理”。
+4. 开启开发者模式，点击“加载已解压的扩展程序”，选择固定安装目录。
+5. 打开新扩展设置页，导入之前的 JSON 备份。
+6. 确认时区及自定义规则正常后，停用旧扩展。
+
+首次从旧目录迁移到固定目录会改变扩展 ID；设置通过 JSON 迁移，不要让两个扩展同时启用。
+
+## 日常更新
+1. 运行管理器，点击“安装 / 更新 / 修复扩展”。
+2. 管理器下载 GitHub 最新稳定版，校验 SHA-256 后更新固定目录。
+3. 打开 `chrome://extensions/`，找到 Timezone Manager Lite，点击“重新加载”。
+
+更新和修复不会改变固定目录，因此不需要重新加载已解压目录。Chrome 仍需手动点击“重新加载”。
+
+## 回滚
+点击“恢复上一版本”，确认后恢复上一份扩展文件。回滚不会恢复扩展设置；完成后仍需在 Chrome 扩展管理页面点击“重新加载”。
+
+## 安全与限制
+- 管理器需要网络访问 GitHub；扩展运行时仍然离线。
+- 不需要管理员权限，不修改 Chrome 策略、注册表或远程调试设置。
+- 管理器当前为未签名 EXE，Windows SmartScreen 可能显示提示。
+- 本地文件检查只核对清单和关键文件是否存在，不是完整文件哈希审计。
+- Windows 字体优先使用系统 SimHei / Microsoft YaHei；未找到时回退到内置字体。
+- 安装管理器为独立工具版本 0.1.0，不改变 Chrome 扩展版本 v0.0.2。
