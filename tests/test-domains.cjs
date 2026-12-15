@@ -68,7 +68,7 @@ assert.equal(resolve('google.cn', {...defaults,chinaTimezone:'Asia/Tokyo'}).time
 assert.equal(resolve('example.cn', {...defaults,customRules:[{domain:'example.cn',match:'suffix',timezone:'Asia/Kathmandu'}]}).timezone,'Asia/Kathmandu');
 assert.equal(domains.validZone('Invalid/Zone'),false);
 
-for (const zone of ['Asia/Tokyo','Europe/London','America/New_York','Asia/Singapore','Asia/Kathmandu','Australia/Sydney','UTC']) {
+for (const zone of ['Asia/Tokyo','Europe/London','America/New_York','Asia/Singapore','Asia/Katmandu','Asia/Kathmandu','Australia/Sydney','UTC']) {
   assert.equal(domains.validZone(zone), true, 'valid IANA zone: ' + zone);
   assert.ok(domains.VALID_ZONES.includes(zone), 'zone is discoverable in picker: ' + zone);
 }

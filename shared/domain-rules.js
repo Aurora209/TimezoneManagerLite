@@ -6,7 +6,7 @@
     if (typeof zone !== "string" || zone.length > 100 || !/^[A-Za-z][A-Za-z0-9_+/-]*$/.test(zone)) return false;
     try { new NativeZoneFormatter("en-US", { timeZone: zone }); return true; } catch (_) { return false; }
   }
-  const VALID_ZONES = new Set(["Asia/Shanghai", "America/Los_Angeles", "UTC", ...Intl.supportedValuesOf("timeZone")]);
+  const VALID_ZONES = new Set(["Asia/Shanghai", "America/Los_Angeles", "UTC", "Asia/Kathmandu", ...Intl.supportedValuesOf("timeZone")]);
   const CHINA_SUFFIXES = ["cn", "xn--fiqs8s", "xn--zfr164b"];
 
   // These are independent, built-in exceptions and are evaluated before the country-domain database.
