@@ -4,7 +4,7 @@ const path = require('node:path');
 const root = path.resolve(__dirname, '..');
 const manifest = JSON.parse(fs.readFileSync(path.join(root, 'manifest.json'), 'utf8'));
 assert.equal(manifest.manifest_version, 3);
-assert.equal(manifest.version, '2.0.1');
+assert.equal(manifest.version, '0.0.1');
 assert.deepEqual(manifest.permissions, ['storage', 'activeTab']);
 assert.equal(Object.hasOwn(manifest, 'host_permissions'), false);
 assert.equal(Object.hasOwn(manifest, 'background'), false);
