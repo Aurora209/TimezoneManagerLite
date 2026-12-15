@@ -7,19 +7,52 @@ on:
       - "shared/china-domains.js"
       - "manifest.json"
       - "CHANGELOG.md"
+      - "windows-installer/**"
+      - ".github/workflows/release-after-geosite-update.yml"
+  workflow_dispatch:
+  workflow_call:
 
 permissions:
   contents: write
 
 concurrency:
-  group: geosite-cn-release-${{ github.ref }}
+  group: timezone-manager-lite-unified-release
   cancel-in-progress: false
 
 jobs:
+  windows-manager:
+    runs-on: windows-latest
+    permissions:
+      contents: read
+    defaults:
+      run:
+        working-directory: windows-installer
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: rustup update stable
+      - run: cargo +stable test
+      - run: cargo +stable build --release
+      - name: Prepare manager
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force ../manager-dist | Out-Null
+          Copy-Item target/release/timezone-manager-lite-installer.exe ../manager-dist/TimezoneManagerLite-Manager.exe
+          $hash = (Get-FileHash ../manager-dist/TimezoneManagerLite-Manager.exe -Algorithm SHA256).Hash.ToLower()
+          "$hash  TimezoneManagerLite-Manager.exe" | Set-Content ../manager-dist/TimezoneManagerLite-Manager.exe.sha256 -Encoding ascii
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows-manager-release
+          path: manager-dist/
+          if-no-files-found: error
+
   build-release:
+    needs: windows-manager
     runs-on: ubuntu-latest
     outputs:
       version: ${{ steps.version.outputs.value }}
+      created: ${{ steps.release.outputs.created }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -44,6 +77,7 @@ jobs:
         id: version
         run: |
           VERSION="$(python -c "import json; print(json.load(open('manifest.json'))['version'])")"
+          if [[ "$GITHUB_REF" == refs/tags/* ]]; then test "$GITHUB_REF_NAME" = "v$VERSION"; fi
           echo "value=$VERSION" >> "$GITHUB_OUTPUT"
       - name: Build Chrome Web Store ZIP and checksum
         run: |
@@ -51,26 +85,33 @@ jobs:
           mkdir -p dist
           python tools/package-extension.py --output "dist/TimezoneManagerLite_${VERSION}_ChromeStore.zip"
           sha256sum "dist/TimezoneManagerLite_${VERSION}_ChromeStore.zip" > "dist/TimezoneManagerLite_${VERSION}_ChromeStore.zip.sha256"
-      - name: Create GitHub Release
+      - uses: actions/download-artifact@v4
+        with:
+          name: windows-manager-release
+          path: manager-dist
+      - name: Publish combined GitHub Release
+        id: release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
+          set -euo pipefail
           VERSION="${{ steps.version.outputs.value }}"
           TAG="v${VERSION}"
-          if ! gh release view "$TAG" >/dev/null 2>&1; then
-            gh release create "$TAG" \
-              "dist/TimezoneManagerLite_${VERSION}_ChromeStore.zip" \
-              "dist/TimezoneManagerLite_${VERSION}_ChromeStore.zip.sha256" \
-              --title "Timezone Manager Lite ${TAG}" \
-              --notes-file "docs/RELEASE_NOTES_v${VERSION}.md"
+          ZIP="TimezoneManagerLite_${VERSION}_ChromeStore.zip"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            mkdir -p existing
+            gh release download "$TAG" --pattern "$ZIP" --dir existing
+            cmp "dist/$ZIP" "existing/$ZIP"
+            gh release upload "$TAG" manager-dist/TimezoneManagerLite-Manager.exe manager-dist/TimezoneManagerLite-Manager.exe.sha256 --clobber
+            echo "created=false" >> "$GITHUB_OUTPUT"
           else
-            echo "Release ${TAG} already exists; refusing to overwrite."
-            exit 1
+            gh release create "$TAG" "dist/$ZIP" "dist/$ZIP.sha256" manager-dist/TimezoneManagerLite-Manager.exe manager-dist/TimezoneManagerLite-Manager.exe.sha256 --target "$GITHUB_SHA" --title "Timezone Manager Lite $TAG" --notes-file "docs/RELEASE_NOTES_v${VERSION}.md"
+            echo "created=true" >> "$GITHUB_OUTPUT"
           fi
 
   publish-unlisted:
     needs: build-release
-    if: ${{ vars.CWS_PUBLISH_ENABLED == 'true' }}
+    if: ${{ vars.CWS_PUBLISH_ENABLED == 'true' && needs.build-release.outputs.created == 'true' }}
     runs-on: ubuntu-latest
     environment: chrome-web-store-unlisted
     permissions:

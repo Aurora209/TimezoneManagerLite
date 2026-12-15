@@ -77,7 +77,7 @@ fn install()->Result<String>{
     let old=temp.path().join("old");
     if dest.exists(){fs::rename(&dest,&old)?;}
     if let Err(e)=fs::rename(&stage,&dest){
-        if old.exists(){fs::rename(&old,&dest).context("Restore failed")?;}
+        if old.exists(){if let Err(re)=fs::rename(&old,&dest){let saved=temp.keep();bail!("Restore failed: {re}. Previous files retained in {}",saved.display())}}
         return Err(e.into())
     }
     if old.exists(){
@@ -92,7 +92,7 @@ fn rollback()->Result<String>{
     let temp=tempfile::tempdir_in(&base)?;let old=temp.path().join("old");
     if dest.exists(){fs::rename(&dest,&old)?;}
     if let Err(e)=fs::rename(&prev,&dest){
-        if old.exists(){fs::rename(&old,&dest)?;}return Err(e.into())
+        if old.exists(){if let Err(re)=fs::rename(&old,&dest){let saved=temp.keep();bail!("Restore failed: {re}. Previous files retained in {}",saved.display())}}return Err(e.into())
     }
     if old.exists(){if let Err(e)=fs::rename(&old,&prev){let saved=temp.keep();bail!("Restored, but backup retained in {}: {e}",saved.display())}}
     Ok("Previous files restored. Reload in Chrome.".into())
