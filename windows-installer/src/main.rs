@@ -45,10 +45,10 @@ fn check_files(p:&Path)->Result<()> {
     }
     Ok(())
 }
-fn install()->Result<String>{
-    let c=client()?;let (_,v,a)=latest(&c)?;
+fn install_one(c:&Client,v:&str,a:&Asset,firefox:bool)->Result<String>{
     let base=root()?;fs::create_dir_all(&base)?;
-    let dest=base.join("Extension");let prev=base.join("Previous");
+    let dest=base.join(if firefox {"Firefox"} else {"Extension"});
+    let prev=base.join(if firefox {"FirefoxPrevious"} else {"Previous"});
     if let Ok(old)=installed(&dest){if version(&old)>version(&v){bail!("检测到目标版本低于当前版本，已阻止降级操作")}}
     let expected=a.digest.as_deref().and_then(|s|s.strip_prefix("sha256:")).context("GitHub Release 未提供 SHA-256 校验值")?;
     let url=format!("https://github.com/Aurora209/TimezoneManagerLite/releases/download/v{v}/{}",a.name);
@@ -58,7 +58,8 @@ fn install()->Result<String>{
     if bytes.len() as u64>LIMIT {bail!("安装包超过允许的大小限制")}
     if format!("{:x}",Sha256::digest(&bytes))!=expected.to_ascii_lowercase(){bail!("SHA-256 校验失败，安装包可能已损坏或被篡改")}
     let temp=tempfile::tempdir_in(&base)?;let stage=temp.path().join("stage");fs::create_dir(&stage)?;
-    let mut archive=zip::ZipArchive::new(io::Cursor::new(bytes))?;
+    let package_bytes=bytes;
+    let mut archive=zip::ZipArchive::new(io::Cursor::new(&package_bytes))?;
     let mut total=0u64;
     for i in 0..archive.len(){
         let mut f=archive.by_index(i)?;
@@ -74,6 +75,9 @@ fn install()->Result<String>{
         }
     }
     check_files(&stage)?;if installed(&stage)?!=v{bail!("安装包内部版本号与 GitHub Release 不一致")}
+    let manifest:serde_json::Value=serde_json::from_slice(&fs::read(stage.join("manifest.json"))?)?;
+    if firefox != manifest.get("browser_specific_settings").is_some(){bail!("安装包浏览器类型不匹配")}
+    if firefox { fs::write(stage.join("TimezoneManagerLite.xpi"), &package_bytes)?; }
     let old=temp.path().join("old");
     if dest.exists(){fs::rename(&dest,&old)?;}
     if let Err(e)=fs::rename(&stage,&dest){
@@ -84,10 +88,25 @@ fn install()->Result<String>{
         if prev.exists(){if let Err(e)=fs::remove_dir_all(&prev){let saved=temp.keep();bail!("新版本已安装，但清理旧备份失败：{e}。旧文件保留在 {}",saved.display())}}
         if let Err(e)=fs::rename(&old,&prev){let saved=temp.keep();bail!("新版本已安装，但移动旧备份失败：{e}。旧文件保留在 {}",saved.display())}
     }
-    Ok(format!("已安装扩展 v{v}。请打开 Chrome 扩展管理页面，首次安装时加载目录，更新后点击重新加载。"))
+    Ok(format!("{} 扩展 v{v} 文件已就绪。",if firefox {"Firefox"} else {"Chrome"}))
 }
-fn rollback()->Result<String>{
-    let base=root()?;let dest=base.join("Extension");let prev=base.join("Previous");
+fn install()->Result<String>{
+    let c=client()?;let (release,v,chrome)=latest(&c)?;
+    let name=format!("TimezoneManagerLite_{v}_Firefox_unsigned.xpi");
+    let firefox=release.assets.iter().find(|a|a.name==name).context("当前 Release 缺少 Firefox 安装包，未修改本地文件")?;
+    let base=root()?;
+    for dir in ["Extension","Firefox"] {
+        if let Ok(old)=installed(&base.join(dir)){if version(&old)>version(&v){bail!("检测到较新本地版本，已阻止降级")}}
+    }
+    let a=install_one(&c,&v,&chrome,false);
+    let b=install_one(&c,&v,firefox,true);
+    match (a,b){
+        (Ok(a),Ok(b))=>Ok(format!("{a} {b} 请分别在浏览器中加载或重新加载。Firefox 重启后仍需临时加载。")),
+        (a,b)=>bail!("Chrome：{}；Firefox：{}",a.unwrap_or_else(|e|format!("失败：{e:#}")),b.unwrap_or_else(|e|format!("失败：{e:#}")))
+    }
+}
+fn rollback_one(firefox:bool)->Result<String>{
+    let base=root()?;let dest=base.join(if firefox {"Firefox"} else {"Extension"});let prev=base.join(if firefox {"FirefoxPrevious"} else {"Previous"});
     if !prev.exists() { bail!("没有可用的上一版本备份。"); }
     check_files(&prev)?;
     let temp=tempfile::tempdir_in(&base)?;let old=temp.path().join("old");
@@ -96,9 +115,16 @@ fn rollback()->Result<String>{
         if old.exists(){if let Err(re)=fs::rename(&old,&dest){let saved=temp.keep();bail!("安装失败且旧版本恢复失败：{re}。旧文件保留在 {}",saved.display())}}return Err(e.into())
     }
     if old.exists(){if let Err(e)=fs::rename(&old,&prev){let saved=temp.keep();bail!("已恢复上一版本，但当前版本备份保留在 {}：{e}",saved.display())}}
-    Ok("已恢复上一版本。请在 Chrome 扩展管理页面点击重新加载。".into())
+    Ok(format!("{} 已恢复上一版本，请重新加载。",if firefox {"Firefox"} else {"Chrome"}))
 }
-fn open_folder()->Result<String>{let p=root()?.join("Extension");fs::create_dir_all(&p)?;Command::new("explorer.exe").arg(p).spawn()?;Ok("已打开扩展安装目录。".into())}
+fn rollback()->Result<String>{
+    let a=rollback_one(false);let b=rollback_one(true);
+    match (a,b){
+        (Ok(a),Ok(b))=>Ok(format!("{a} {b}")),
+        (a,b)=>bail!("Chrome：{}；Firefox：{}",a.unwrap_or_else(|e|format!("未恢复：{e:#}")),b.unwrap_or_else(|e|format!("未恢复：{e:#}")))
+    }
+}
+fn open_folder()->Result<String>{let p=root()?;fs::create_dir_all(&p)?;Command::new("explorer.exe").arg(p).spawn()?;Ok("已打开扩展安装目录。".into())}
 fn open_chrome()->Result<String>{
     let candidates=[std::env::var_os("PROGRAMFILES"),std::env::var_os("PROGRAMFILES(X86)"),std::env::var_os("LOCALAPPDATA")];
     for p in candidates.into_iter().flatten(){let exe=PathBuf::from(p).join("Google/Chrome/Application/chrome.exe");if exe.is_file(){Command::new(exe).arg("chrome://extensions/").spawn()?;return Ok("已打开 Chrome 扩展管理页面。".into())}}
@@ -107,7 +133,7 @@ fn open_chrome()->Result<String>{
 fn open_firefox()->Result<String>{
     for p in [std::env::var_os("PROGRAMFILES"),std::env::var_os("PROGRAMFILES(X86)"),std::env::var_os("LOCALAPPDATA")].into_iter().flatten(){
         let exe=PathBuf::from(p).join("Mozilla Firefox/firefox.exe");
-        if exe.is_file(){Command::new(exe).arg("about:debugging#/runtime/this-firefox").spawn()?;return Ok("已打开 Firefox 临时扩展加载页面。请从 GitHub 下载 Firefox 专用 XPI。".into())}
+        if exe.is_file(){Command::new(exe).arg("about:debugging#/runtime/this-firefox").spawn()?;return Ok("已打开 Firefox 临时扩展加载页面。请选择固定目录 Firefox 内的 TimezoneManagerLite.xpi。".into())}
     }
     bail!("未找到 Firefox，请手动打开 about:debugging#/runtime/this-firefox")
 }
@@ -130,18 +156,17 @@ impl eframe::App for App{
                 ui.add_space(8.0);
                 ui.label(egui::RichText::new("Windows 安装与更新工具 · 0.1.0").color(egui::Color32::from_rgb(90,110,125)));
             });
-            ui.label("帮助你安全安装、更新和修复 Chrome 时区扩展");
+            ui.label("统一安装、更新和修复 Chrome / Firefox 时区扩展文件");
             ui.separator();
             ui.group(|ui|{
                 ui.heading("安装状态");
                 if let Ok(p)=root(){
-                    let p=p.join("Extension");
-                    let version=installed(&p).unwrap_or_else(|_|"尚未安装 / 文件不完整".into());
-                    ui.horizontal(|ui|{
-                        ui.label("当前扩展版本：");
-                        ui.label(egui::RichText::new(version).strong());
-                    });
-                    ui.label(egui::RichText::new(format!("安装目录：{}",p.display())).small());
+                    for (name,dir) in [("Chrome","Extension"),("Firefox","Firefox")] {
+                        let path=p.join(dir);
+                        let v=check_files(&path).and_then(|_|installed(&path)).unwrap_or_else(|_|"尚未安装 / 文件不完整".into());
+                        ui.label(format!("{name} 文件版本：{v}"));
+                        ui.label(egui::RichText::new(path.display().to_string()).small());
+                    }
                 } else {
                     ui.label("无法读取 Windows 本地应用数据目录。");
                 }
@@ -153,14 +178,14 @@ impl eframe::App for App{
                     if ui.add_sized([310.0,42.0],egui::Button::new("安装 / 更新 / 修复扩展")).clicked(){self.confirm=true}
                     if ui.add_sized([310.0,42.0],egui::Button::new("检查 GitHub 最新版本")).clicked(){self.run(ctx,||{let (_,v,_)=latest(&client()?)?;Ok(format!("GitHub 最新稳定版：v{v}"))})}
                     ui.end_row();
-                    if ui.add_sized([310.0,42.0],egui::Button::new("检查本地扩展文件")).clicked(){self.run(ctx,||{check_files(&root()?.join("Extension"))?;Ok("必要文件检查通过。注意：此操作不等同于完整哈希审计。".into())})}
+                    if ui.add_sized([310.0,42.0],egui::Button::new("检查本地扩展文件")).clicked(){self.run(ctx,||{let p=root()?;check_files(&p.join("Extension"))?;check_files(&p.join("Firefox"))?;if !p.join("Firefox/TimezoneManagerLite.xpi").is_file(){bail!("缺少 Firefox XPI")}Ok("两个浏览器必要文件检查通过（非完整哈希审计）。".into())})}
                     if ui.add_sized([310.0,42.0],egui::Button::new("恢复上一版本")).clicked(){self.roll=true}
                     ui.end_row();
                     if ui.add_sized([310.0,42.0],egui::Button::new("打开安装目录")).clicked(){self.status=open_folder().unwrap_or_else(|e|format!("操作失败：{e}"))}
                     if ui.add_sized([310.0,42.0],egui::Button::new("打开 Chrome 扩展管理")).clicked(){self.status=open_chrome().unwrap_or_else(|e|format!("操作失败：{e}"))}
                     ui.end_row();
                     if ui.add_sized([310.0,42.0],egui::Button::new("打开 Firefox 扩展加载")).clicked(){self.status=open_firefox().unwrap_or_else(|e|format!("操作失败：{e}"))}
-                    if ui.add_sized([310.0,42.0],egui::Button::new("下载 Firefox 安装包")).clicked(){self.status=match Command::new("explorer.exe").arg("https://github.com/Aurora209/TimezoneManagerLite/releases").spawn(){Ok(_)=>"请选择 Firefox_unsigned.xpi（临时加载版）".into(),Err(e)=>format!("操作失败：{e}")};}
+                    if ui.add_sized([310.0,42.0],egui::Button::new("打开 Firefox 固定目录")).clicked(){self.status=match root().and_then(|p|{let d=p.join("Firefox");fs::create_dir_all(&d)?;Command::new("explorer.exe").arg(d).spawn()?;Ok("请选择 TimezoneManagerLite.xpi。".into())}){Ok(m)=>m,Err(e)=>format!("操作失败：{e}")};}
                     ui.end_row();
                 });
             });
@@ -174,15 +199,15 @@ impl eframe::App for App{
                 ui.label(egui::RichText::new("首次迁移说明").strong());
                 ui.label("① 在旧扩展设置页导出设置备份。 ② 安装后打开 Chrome 扩展管理，加载固定目录。");
                 ui.label("③ 在新扩展设置页导入备份，确认正常后停用旧扩展。");
-                ui.label("以后更新或修复后，在 chrome://extensions/ 找到扩展并点击“重新加载”。");
+                ui.label("Chrome 更新后点击重新加载；Firefox 请选择固定目录内的 XPI 临时加载，重启后需再次加载。");
             });
             ui.add_space(4.0);
             ui.label(egui::RichText::new("安全说明：本工具只管理扩展文件，不修改 Chrome 安全策略；扩展本身仍保持离线运行。").small().color(egui::Color32::from_rgb(100,110,120)));
         });
         if self.confirm{
             egui::Window::new("确认安装或更新").collapsible(false).resizable(false).show(ctx,|ui|{
-                ui.label("将下载 GitHub 最新稳定版，验证 SHA-256 后安装到固定目录。");
-                ui.label("当前版本文件会保留为上一版本备份。");
+                ui.label("将同时下载 Chrome ZIP 和 Firefox XPI，分别验证 SHA-256 并安装到固定目录。");
+                ui.label("两个浏览器独立备份；如其中一个失败，将显示各自结果。");
                 ui.horizontal(|ui|{
                     if ui.button("开始安装").clicked(){self.confirm=false;self.run(ctx,install)}
                     if ui.button("取消").clicked(){self.confirm=false}
