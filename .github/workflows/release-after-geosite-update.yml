@@ -127,6 +127,84 @@ jobs:
             echo "created=true" >> "$GITHUB_OUTPUT"
           fi
 
+  sign-firefox:
+    needs: build-release
+    if: ${{ github.ref == 'refs/heads/main' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Check for existing signed release
+        id: check
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ needs.build-release.outputs.version }}
+        run: |
+          set -euo pipefail
+          name="TimezoneManagerLite_${VERSION}_Firefox_signed.xpi"
+          if gh release view "v$VERSION" --json assets --jq '.assets[].name' | grep -Fx "$name"; then
+            echo "exists=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "exists=false" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Prepare exact extension source and lint
+        if: steps.check.outputs.exists == 'false'
+        run: |
+          python tools/package-extension.py --browser firefox --output /tmp/firefox-source.zip
+          mkdir -p firefox-source signed
+          unzip -q /tmp/firefox-source.zip -d firefox-source
+          npm install --prefix /tmp/tzm-webext web-ext@8.10.0 --no-audit --no-fund
+          /tmp/tzm-webext/node_modules/.bin/web-ext lint --source-dir firefox-source
+      - name: Submit to Mozilla for unlisted signing
+        if: steps.check.outputs.exists == 'false'
+        env:
+          WEB_EXT_API_KEY: ${{ secrets.AMO_JWT_ISSUER }}
+          WEB_EXT_API_SECRET: ${{ secrets.AMO_JWT_SECRET }}
+        run: |
+          set -euo pipefail
+          test -n "$WEB_EXT_API_KEY" && test -n "$WEB_EXT_API_SECRET"
+          /tmp/tzm-webext/node_modules/.bin/web-ext sign --channel=unlisted --source-dir firefox-source --artifacts-dir signed --timeout=900000 --approval-timeout=900000
+      - name: Publish signed package and update manifest
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ needs.build-release.outputs.version }}
+          EXISTS: ${{ steps.check.outputs.exists }}
+        run: |
+          set -euo pipefail
+          mkdir -p signed-release
+          name="TimezoneManagerLite_${VERSION}_Firefox_signed.xpi"
+          if [ "$EXISTS" = true ]; then
+            gh release download "v$VERSION" --pattern "$name" --dir signed-release
+          else
+            mapfile -t packages < <(find signed -type f -name '*.xpi')
+            test "${#packages[@]}" -eq 1
+            cp "${packages[0]}" "signed-release/$name"
+          fi
+          python - "$VERSION" "signed-release/$name" <<'PY'
+          import json, pathlib, sys, zipfile, hashlib
+          v, p = sys.argv[1], pathlib.Path(sys.argv[2])
+          with zipfile.ZipFile(p) as z:
+              m = json.loads(z.read("manifest.json"))
+              assert m["version"] == v
+              assert m["browser_specific_settings"]["gecko"]["id"] == "timezone-manager-lite@aurora209.github.io"
+              assert any(n.lower().startswith("meta-inf/") and n.lower().endswith((".rsa", ".sig")) for n in z.namelist()), "Signature files missing"
+          digest = hashlib.sha256(p.read_bytes()).hexdigest()
+          p.with_name(p.name + ".sha256").write_text(f"{digest}  {p.name}\n")
+          update = {"addons": {"timezone-manager-lite@aurora209.github.io": {"updates": [{"version": v, "update_link": f"https://github.com/Aurora209/TimezoneManagerLite/releases/download/v{v}/{p.name}", "update_hash": f"sha256:{digest}"}]}}}
+          p.with_name("firefox-updates.json").write_text(json.dumps(update, indent=2)+"\n")
+          PY
+          if [ "$EXISTS" != true ]; then
+            gh release upload "v$VERSION" "signed-release/$name" "signed-release/$name.sha256"
+          fi
+          gh release upload "v$VERSION" signed-release/firefox-updates.json --clobber
+
   publish-unlisted:
     needs: build-release
     if: ${{ vars.CWS_PUBLISH_ENABLED == 'true' && needs.build-release.outputs.created == 'true' }}

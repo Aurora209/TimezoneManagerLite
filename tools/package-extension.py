@@ -39,6 +39,7 @@ def main():
                 manifest["browser_specific_settings"] = {"gecko": {
                     "id": "timezone-manager-lite@aurora209.github.io",
                     "strict_min_version": "128.0",
+                    "update_url": "https://github.com/Aurora209/TimezoneManagerLite/releases/latest/download/firefox-updates.json",
                     "data_collection_permissions": {"required": ["none"]}
                 }}
                 manifest["options_ui"] = {"page": manifest.pop("options_page"), "open_in_tab": True}

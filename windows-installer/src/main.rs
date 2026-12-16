@@ -93,7 +93,8 @@ fn install_one(c:&Client,v:&str,a:&Asset,firefox:bool)->Result<String>{
 fn install()->Result<String>{
     let c=client()?;let (release,v,chrome)=latest(&c)?;
     let name=format!("TimezoneManagerLite_{v}_Firefox_unsigned.xpi");
-    let firefox=release.assets.iter().find(|a|a.name==name).context("当前 Release 缺少 Firefox 安装包，未修改本地文件")?;
+    let signed=format!("TimezoneManagerLite_{v}_Firefox_signed.xpi");
+    let firefox=release.assets.iter().find(|a|a.name==signed).or_else(||release.assets.iter().find(|a|a.name==name)).context("当前 Release 缺少 Firefox 安装包，未修改本地文件")?;
     let base=root()?;
     for dir in ["Extension","Firefox"] {
         if let Ok(old)=installed(&base.join(dir)){if version(&old)>version(&v){bail!("检测到较新本地版本，已阻止降级")}}
@@ -101,7 +102,7 @@ fn install()->Result<String>{
     let a=install_one(&c,&v,&chrome,false);
     let b=install_one(&c,&v,firefox,true);
     match (a,b){
-        (Ok(a),Ok(b))=>Ok(format!("{a} {b} 请分别在浏览器中加载或重新加载。Firefox 重启后仍需临时加载。")),
+        (Ok(a),Ok(b))=>Ok(format!("{a} {b} 请分别在浏览器中加载或重新加载。Firefox 签名版可正式安装；未签名版仍需临时加载。")),
         (a,b)=>bail!("Chrome：{}；Firefox：{}",a.unwrap_or_else(|e|format!("失败：{e:#}")),b.unwrap_or_else(|e|format!("失败：{e:#}")))
     }
 }
@@ -133,7 +134,7 @@ fn open_chrome()->Result<String>{
 fn open_firefox()->Result<String>{
     for p in [std::env::var_os("PROGRAMFILES"),std::env::var_os("PROGRAMFILES(X86)"),std::env::var_os("LOCALAPPDATA")].into_iter().flatten(){
         let exe=PathBuf::from(p).join("Mozilla Firefox/firefox.exe");
-        if exe.is_file(){Command::new(exe).arg("about:debugging#/runtime/this-firefox").spawn()?;return Ok("已打开 Firefox 临时扩展加载页面。请选择固定目录 Firefox 内的 TimezoneManagerLite.xpi。".into())}
+        if exe.is_file(){Command::new(exe).arg("about:addons").spawn()?;return Ok("已打开 Firefox 扩展管理。签名版选择从文件安装；未签名版使用 about:debugging 临时加载。".into())}
     }
     bail!("未找到 Firefox，请手动打开 about:debugging#/runtime/this-firefox")
 }
@@ -199,7 +200,7 @@ impl eframe::App for App{
                 ui.label(egui::RichText::new("首次迁移说明").strong());
                 ui.label("① 在旧扩展设置页导出设置备份。 ② 安装后打开 Chrome 扩展管理，加载固定目录。");
                 ui.label("③ 在新扩展设置页导入备份，确认正常后停用旧扩展。");
-                ui.label("Chrome 更新后点击重新加载；Firefox 请选择固定目录内的 XPI 临时加载，重启后需再次加载。");
+                ui.label("Chrome 更新后点击重新加载；Firefox 签名版从文件安装，未签名版仅供临时加载。");
             });
             ui.add_space(4.0);
             ui.label(egui::RichText::new("安全说明：本工具只管理扩展文件，不修改 Chrome 安全策略；扩展本身仍保持离线运行。").small().color(egui::Color32::from_rgb(100,110,120)));
