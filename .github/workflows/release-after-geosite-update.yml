@@ -161,7 +161,7 @@ jobs:
           mkdir -p firefox-source signed
           unzip -q /tmp/firefox-source.zip -d firefox-source
           npm install --prefix /tmp/tzm-webext web-ext@8.10.0 --no-audit --no-fund
-          /tmp/tzm-webext/node_modules/.bin/web-ext lint --source-dir firefox-source
+          /tmp/tzm-webext/node_modules/.bin/web-ext lint --self-hosted --source-dir firefox-source
       - name: Submit to Mozilla for unlisted signing
         if: steps.check.outputs.exists == 'false'
         env:
