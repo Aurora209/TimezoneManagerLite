@@ -34,7 +34,7 @@ jobs:
       run:
         working-directory: windows-installer
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
         with:
           persist-credentials: false
       - run: rustup update stable
@@ -47,7 +47,7 @@ jobs:
           Copy-Item target/release/timezone-manager-lite-installer.exe ../manager-dist/TimezoneManagerLite-Manager.exe
           $hash = (Get-FileHash ../manager-dist/TimezoneManagerLite-Manager.exe -Algorithm SHA256).Hash.ToLower()
           "$hash  TimezoneManagerLite-Manager.exe" | Set-Content ../manager-dist/TimezoneManagerLite-Manager.exe.sha256 -Encoding ascii
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v6
         with:
           name: windows-manager-release
           path: manager-dist/
@@ -61,15 +61,15 @@ jobs:
       created: ${{ steps.release.outputs.created }}
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
         with:
           persist-credentials: false
       - name: Set up Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v5
         with:
           node-version: 22
       - name: Set up Python
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v6
         with:
           python-version: "3.12"
       - name: Run full test suite
@@ -97,7 +97,7 @@ jobs:
           VERSION="$(python -c "import json; print(json.load(open('manifest.json'))['version'])")"
           python tools/package-extension.py --browser firefox --output "dist/TimezoneManagerLite_${VERSION}_Firefox_unsigned.xpi"
           sha256sum "dist/TimezoneManagerLite_${VERSION}_Firefox_unsigned.xpi" > "dist/TimezoneManagerLite_${VERSION}_Firefox_unsigned.xpi.sha256"
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v7
         with:
           name: windows-manager-release
           path: manager-dist
@@ -135,10 +135,10 @@ jobs:
     permissions:
       contents: write
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
         with:
           persist-credentials: false
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v5
         with:
           node-version: 22
       - name: Check for existing signed release
@@ -214,7 +214,7 @@ jobs:
       contents: read
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
         with:
           persist-credentials: false
       - name: Download release package
