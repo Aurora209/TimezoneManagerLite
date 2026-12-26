@@ -1,11 +1,12 @@
 # GeoSite CN upstream snapshot
 
-- Upstream repository: https://github.com/MetaCubeX/meta-rules-dat
+- Repository: https://github.com/MetaCubeX/meta-rules-dat
 - Release tag: `latest`
-- Release name: `Release 2026-12-14 18:03`
-- Published at: `2026-12-14T10:05:56Z`
+- Release name: `Release 2026-12-26 10:29`
+- Published at: `2026-12-26T02:31:00Z`
 - Asset: `geosite.dat`
-- Asset SHA-256: `346e6ea9fe56ad1d72d5b1b9a91cd849fdfae705c09c4c2619e283d53e7fbf4d`
-- Extracted CN root-domain records: `110177`
-- Verification: the asset digest matches the SHA-256 of the GeoData file supplied by the user.
-- Parser: only CN protobuf Domain (type 2) records are accepted. Unknown record types stop automatic updates for manual review.
+- Asset SHA-256: `5a67d1b24133ff2ca10a90297c80f4bc57cbb0d8363efe05b22a361f355011fd`
+- Extracted CN root-domain records: `108586`
+- CN record counts by protobuf type: `{"1": 3, "2": 108628, "3": 43}`.
+- Known non-root records skipped: `46`.
+- Only type 2 (Domain/root suffix) is imported; known types 0, 1, and 3 are skipped. Unknown types stop the update for review.

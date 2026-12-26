@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.0.3
+- Updated the offline GeoSite CN database from upstream release latest.
+- CN root-domain records: 108586.
+
 ## v0.0.2
 - Add browser-supported IANA time zones for global, China-domain and custom website rules.
 - Preserve existing built-in exceptions and settings backups.
