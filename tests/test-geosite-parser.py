@@ -42,10 +42,39 @@ class GeoSiteParserTests(unittest.TestCase):
             ["example.cn", "z-example.cn"]
         )
 
-    def test_fails_closed_if_cn_domain_type_changes(self):
-        payload = field_bytes(1, site("cn", [domain(3, "exact.example.cn")]))
+    def test_mixed_known_types_import_only_root_suffixes(self):
+        payload = field_bytes(1, site("cn", [
+            domain(1, r"^foo[0-9]+\\.example$"),
+            domain(2, "Example.COM."),
+            domain(2, "example.com"),
+            domain(3, "exact.other.example"),
+            domain(0, "keyword"),
+            field_bytes(2, b"omitted-default-plain")
+        ]))
+        counts = {}
+        self.assertEqual(MODULE.extract_cn_domains(payload, False, type_counts=counts),
+                         ["example.com"])
+        self.assertEqual(counts, {0: 2, 1: 1, 2: 2, 3: 1})
+
+    def test_fails_closed_if_unknown_cn_domain_type_appears(self):
+        payload = field_bytes(1, site("cn", [domain(2, "example.com"), domain(4, "unknown")]))
         with self.assertRaisesRegex(ValueError, "record types changed"):
             MODULE.extract_cn_domains(payload, enforce_count_bounds=False)
+
+    def test_rejects_no_root_domains(self):
+        payload = field_bytes(1, site("cn", [domain(3, "exact.example.cn")]))
+        with self.assertRaisesRegex(ValueError, "no root-domain"):
+            MODULE.extract_cn_domains(payload, enforce_count_bounds=False)
+
+    def test_still_enforces_count_bounds(self):
+        payload = field_bytes(1, site("cn", [domain(2, "example.com")]))
+        with self.assertRaisesRegex(ValueError, "count outside safety bounds"):
+            MODULE.extract_cn_domains(payload)
+
+    def test_rejects_missing_value_and_invalid_root_domain(self):
+        for record in (field_varint(1, 2), domain(2, "bad.*.example")):
+            with self.subTest(record=record), self.assertRaises(ValueError):
+                MODULE.extract_cn_domains(field_bytes(1, site("cn", [record])), False)
 
     def test_fails_if_cn_category_missing(self):
         payload = field_bytes(1, site("us", [domain(2, "example.us")]))

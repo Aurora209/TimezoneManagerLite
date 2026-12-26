@@ -21,7 +21,7 @@ The current source asset is also the same file the user originally supplied: SHA
 2. Downloads `geosite.dat`.
 3. Verifies SHA-256 against the release asset digest.
 4. Parses the protobuf GeoSiteList and extracts only category `cn`.
-5. Accepts only Domain (type 2) records. If the category schema or types change, the update fails closed for human review.
+5. Imports only Domain (type 2) suffix records. Known Plain (0), Regex (1), and Full/exact (3) records are counted and skipped so their semantics are not broadened; unknown types, missing root records, and malformed data fail closed for human review. The workflow reports type counts and skipped records.
 6. Normalizes, deduplicates, sorts, and validates the domain list.
 7. If the extracted database changed, updates the bundled data, source metadata, patch version, changelog, and release notes.
 8. The workflow opens or updates a pull request. It never auto-merges.
