@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Timezone Manager Lite",
-  "version": "0.0.2",
+  "version": "0.0.3",
   "description": "Apply website-specific IANA time zones using offline domain rules.",
   "minimum_chrome_version": "120",
   "permissions": [
