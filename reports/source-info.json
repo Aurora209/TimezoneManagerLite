@@ -1,5 +1,5 @@
 {
-  "version": "0.0.3",
+  "version": "0.0.4",
   "mode": "independent_offline_domain_classifier",
   "clash_dependency": false,
   "mihomo_dependency": false,
@@ -72,5 +72,8 @@
     "2": 108628,
     "3": 43
   },
-  "source_dataset_cn_non_root_records_skipped": 46
+  "source_dataset_cn_non_root_records_skipped": 46,
+  "native_compatibility_domains": [
+    "cloudflare.com"
+  ]
 }

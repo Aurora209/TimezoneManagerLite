@@ -23,3 +23,12 @@ console.log('PASS: settings export/import schema, validation, and rule preservat
 
 const multi = {...source, defaultTimezone:'Europe/London',chinaTimezone:'Asia/Tokyo',customRules:[{domain:'example.com',match:'suffix',timezone:'Asia/Kathmandu'}]};
 assert.deepEqual(migration.parseImport(JSON.stringify(migration.createExport(multi,'0.0.2',new Date(),domains)),domains),multi);
+
+
+// A stored Cloudflare rule survives export/import unchanged; the runtime
+// compatibility exclusion takes priority without deleting user data.
+const nativeBackup = {...source,customRules:[{domain:'cloudflare.com',match:'suffix',timezone:'Asia/Shanghai'}]};
+const nativeRestored = migration.parseImport(JSON.stringify(migration.createExport(nativeBackup,'0.0.4',new Date(),domains)),domains);
+assert.deepEqual(nativeRestored,nativeBackup);
+assert.equal(domains.resolve('dash.cloudflare.com',nativeRestored).category,'native');
+console.log('PASS: Native compatibility mode preserves existing stored custom rules');
