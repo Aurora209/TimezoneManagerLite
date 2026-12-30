@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Timezone Manager Lite",
-  "version": "0.0.3",
+  "version": "0.0.4",
   "description": "Apply website-specific IANA time zones using offline domain rules.",
   "minimum_chrome_version": "120",
   "permissions": [
@@ -33,7 +33,10 @@
       "all_frames": true,
       "match_about_blank": true,
       "match_origin_as_fallback": true,
-      "world": "MAIN"
+      "world": "MAIN",
+      "exclude_matches": [
+        "*://*.cloudflare.com/*"
+      ]
     },
     {
       "matches": [
@@ -47,7 +50,10 @@
       "all_frames": true,
       "match_about_blank": true,
       "match_origin_as_fallback": true,
-      "world": "ISOLATED"
+      "world": "ISOLATED",
+      "exclude_matches": [
+        "*://*.cloudflare.com/*"
+      ]
     }
   ],
   "content_security_policy": {

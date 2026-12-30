@@ -48,6 +48,11 @@
     return host === value || host.endsWith("." + value);
   }
 
+  // Native compatibility exceptions are evaluated independently of user settings.
+  function isNativeHost(host) {
+    return suffixMatch(normalizeHost(host), "cloudflare.com");
+  }
+
   function ruleMatches(host, rule) {
     return rule.match === "exact" ? host === rule.domain : suffixMatch(host, rule.domain);
   }
@@ -130,6 +135,10 @@
       return { host: "", timezone: defaultTimezone, category: "default", reason: "无法识别域名，使用默认时区", matchedDomain: null };
     }
 
+    if (isNativeHost(normalized)) {
+      return { host: normalized, timezone: null, category: "native", reason: "兼容性排除：保留浏览器原生时区", matchedDomain: "cloudflare.com" };
+    }
+
     // Last-added user rule wins if duplicate domains were imported.
     for (let i = customRules.length - 1; i >= 0; i--) {
       const rule = normalizeRule(customRules[i]);
@@ -166,6 +175,7 @@
     normalizeHost,
     normalizeRule,
     suffixMatch,
+    isNativeHost,
     chinaDatabaseMatch(host) { const normalized = normalizeHost(host); return normalized ? chinaDatabaseMatch(normalized) : null; },
     resolve
   };

@@ -1,10 +1,11 @@
-# Timezone Manager Lite v0.0.2
+# Timezone Manager Lite v0.0.4
 
 Offline website-domain time-zone selection for Chrome and Firefox Manifest V3. No debugger API, no remote debugging port, and no extension-runtime network requests.
 
 ## Time-zone policy
 Global defaults, China-domain defaults and custom website rules accept browser-supported IANA time zones. In the settings page, click the arrow to browse common zones, choose “浏览全部时区”, or type a city / IANA identifier such as Tokyo, Asia/Tokyo or Europe/London. Built-in exceptions remain unchanged.
-1. User-defined domain rules (highest priority).
+0. Native compatibility exclusion (highest priority): cloudflare.com and its subdomains, including Cloudflare-hosted verification frames embedded in other sites. No time-zone script is injected on matching HTTP(S) frames; their own browser-native Date and Intl behavior remains unchanged.
+1. User-defined domain rules (highest remaining priority).
 2. Built-in exceptions: Amazon and Google -> America/Los_Angeles; Baidu and DeepSeek -> Asia/Shanghai.
 3. China country-code / IDN suffixes -> Asia/Shanghai.
 4. Offline GeoSite CN database -> Asia/Shanghai.

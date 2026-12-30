@@ -8,14 +8,14 @@
 </head>
 <body>
   <main class="wrap">
-    <header><div class="mark">TZ</div><div><h1>Timezone Manager Lite</h1><p>独立离线域名识别 · v0.0.3</p></div></header>
+    <header><div class="mark">TZ</div><div><h1>Timezone Manager Lite</h1><p>独立离线域名识别 · v0.0.4</p></div></header>
     <section class="card intro">
       <h2>默认时区策略</h2>
       <div class="rule"><span>中国域名 / 离线中国域名库</span><strong id="chinaSummary">Asia/Shanghai · 北京时间</strong></div>
       <div class="rule"><span>Amazon / Google</span><strong>America/Los_Angeles · 洛杉矶</strong></div>
       <div class="rule"><span>百度 / DeepSeek</span><strong>Asia/Shanghai · 北京时间</strong></div>
       <div class="rule"><span>未知网站</span><strong id="defaultSummary">America/Los_Angeles · 洛杉矶时间</strong></div>
-      <p class="note">优先级：用户自定义规则 → 内置网站例外 → 中国域名后缀 → 离线中国域名数据库 → 未知网站默认时区。</p>
+      <p class="note">优先级：原生兼容模式（Cloudflare 根域及子域） → 用户自定义规则 → 内置网站例外 → 中国域名后缀 → 离线中国域名数据库 → 未知网站默认时区。</p>
     </section>
 
     <section class="card">
@@ -33,7 +33,7 @@
 
     <section class="card">
       <h2>自定义域名规则</h2>
-      <p class="note top-note">自定义规则优先级最高。可为任意网站指定不同 IANA 时区，也可覆盖内置网站规则和中国域名识别结果。后缀匹配会同时覆盖根域名和子域名。</p>
+      <p class="note top-note">原生兼容排除优先于自定义规则。其他网站可指定不同 IANA 时区，自定义规则可覆盖内置网站规则和中国域名识别结果。后缀匹配会同时覆盖根域名和子域名。</p>
       <div class="rule-form">
         <label>域名或网址<input id="domainInput" type="text" placeholder="例如：example.com 或 https://example.com/path"></label>
         <label>匹配方式<select id="matchInput"><option value="suffix">域名后缀（含子域名）</option><option value="exact">仅精确域名</option></select></label>
@@ -79,7 +79,7 @@
         <li>Worker、Service Worker、浏览器内部页面、服务器端时间及网站显式指定时区不保证跟随模拟。</li>
       </ul>
     </section>
-    <footer>Timezone Manager Lite v0.0.3 · 本地运行 · 独立域名识别与时区模拟</footer>
+    <footer>Timezone Manager Lite v0.0.4 · 本地运行 · 独立域名识别与时区模拟</footer>
   </main>
   <script src="../shared/defaults.js"></script>
   <script src="../shared/china-domains.js"></script>

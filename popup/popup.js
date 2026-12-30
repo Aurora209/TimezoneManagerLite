@@ -13,6 +13,7 @@
   async function render(host) {
     const result = globalThis.TZMDomains.resolve(host, settings);
     const labels = {
+      native: ["原生兼容模式", "gray"],
       custom: ["自定义规则", "purple"],
       overseas: ["内置海外网站", "blue"],
       china: ["中国网站", "green"],
@@ -21,7 +22,7 @@
     const [label, kind] = labels[result.category] || ["域名识别", "gray"];
     $("categoryBadge").textContent = settings.enabled ? label : "已暂停";
     $("categoryBadge").className = "badge " + (settings.enabled ? kind : "gray");
-    $("timezone").textContent = settings.enabled ? zoneLabel(result.timezone) : "Windows 系统时区";
+    $("timezone").textContent = settings.enabled && result.category !== "native" ? zoneLabel(result.timezone) : "浏览器原生时区";
     $("ruleDetail").textContent = result.reason + (result.matchedDomain ? " · 匹配：" + result.matchedDomain : "");
   }
 

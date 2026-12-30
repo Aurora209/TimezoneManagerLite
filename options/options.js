@@ -102,7 +102,7 @@
       await persist();
       $("domainInput").value = "";
       renderRules();
-      message("规则已添加。自定义规则优先于内置规则和中国域名数据库。", false, "ruleMessage");
+      message("规则已添加。原生兼容排除优先；其他自定义规则优先于内置规则和中国域名数据库。", false, "ruleMessage");
     } catch (error) {
       message(error.message || "添加规则失败", true, "ruleMessage");
     }

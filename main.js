@@ -2,6 +2,9 @@
   "use strict";
   if (!location || !/^https?:$/.test(location.protocol)) return;
   if (!globalThis.TZMCore || !globalThis.TZMDomains || !globalThis.TZM_CHINA_DOMAIN_DATA) return;
+  // Defense in depth: never install wrappers in a native-compatibility frame,
+  // even if the manifest exclusion does not cover a normalized hostname.
+  if (globalThis.TZMDomains.isNativeHost(location.hostname)) return;
   if (globalThis.__TZM_MAIN_INSTALLED__) return;
   Object.defineProperty(globalThis, "__TZM_MAIN_INSTALLED__", { value: true, configurable: false });
 
