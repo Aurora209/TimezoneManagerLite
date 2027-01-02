@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.0.5
+- Updated the offline GeoSite CN database from upstream release latest.
+- CN root-domain records: 108648.
+
 ## v0.0.4
 - Preserve native browser time APIs on Cloudflare domains, including embedded cross-origin verification frames.
 - Show native compatibility mode in the popup; retain all existing custom rules and settings.

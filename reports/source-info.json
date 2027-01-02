@@ -1,14 +1,14 @@
 {
-  "version": "0.0.4",
+  "version": "0.0.5",
   "mode": "independent_offline_domain_classifier",
   "clash_dependency": false,
   "mihomo_dependency": false,
   "source_dataset": "MetaCubeX/meta-rules-dat latest release geosite.dat",
   "source_dataset_category": "CN",
-  "source_dataset_sha256": "5a67d1b24133ff2ca10a90297c80f4bc57cbb0d8363efe05b22a361f355011fd",
-  "source_dataset_root_domain_count": 108586,
+  "source_dataset_sha256": "7089e70d6c21999e7b307a088e2a53c44bdffedda82f2fd6b82c8746246c40ff",
+  "source_dataset_root_domain_count": 108648,
   "packaged_database": "shared/china-domains.js",
-  "packaged_database_sha256": "dd5caaea43de41ba9045e4d43b8597ff04cd6de776f05781e570a232a9deb933",
+  "packaged_database_sha256": "688b1d05917c156d3516beb3bf67d00741768ab17be751798e75667aa720d82f",
   "default_timezone": "America/Los_Angeles",
   "china_detection": {
     "enabled_by_default": true,
@@ -17,7 +17,7 @@
       ".xn--fiqs8s",
       ".xn--zfr164b"
     ],
-    "offline_root_domain_count": 108586
+    "offline_root_domain_count": 108648
   },
   "builtin_rules": [
     {
@@ -65,11 +65,11 @@
   },
   "source_dataset_upstream_tag": "latest",
   "source_dataset_upstream_release_name": "Release 2026-12-14 18:03",
-  "source_dataset_upstream_published_at": "2026-12-26T02:31:00Z",
+  "source_dataset_upstream_published_at": "2027-01-02T02:49:29Z",
   "china_timezone": "Asia/Shanghai",
   "source_dataset_cn_record_type_counts": {
     "1": 3,
-    "2": 108628,
+    "2": 108690,
     "3": 43
   },
   "source_dataset_cn_non_root_records_skipped": 46,
